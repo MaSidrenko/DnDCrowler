@@ -28,4 +28,10 @@ public class PasswordCredentialsPersistenceAdapter implements PasswordCredential
                 .map(PasswordCredentialsJpaEntity::toDomain);
     }
 
+	@Override
+	public Optional<PasswordCredentials> findByUserIdForUpdate(Long userId) {
+		return repository.findByUserIdForUpdate(userId)
+				.map(PasswordCredentialsJpaEntity::toDomain);
+	}
+
 }

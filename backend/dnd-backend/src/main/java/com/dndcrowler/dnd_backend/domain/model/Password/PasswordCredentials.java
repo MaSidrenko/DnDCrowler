@@ -28,6 +28,13 @@ public record PasswordCredentials(
 		return new PasswordCredentials(userId, passwordHash, Instant.now());
 	}
 
+	public PasswordCredentials changePassword(String newPasswordHash) {
+		return new PasswordCredentials(
+				userId,
+				newPasswordHash,
+				Instant.now());
+	}
+
 	
 	@Override
 	public String toString() {
