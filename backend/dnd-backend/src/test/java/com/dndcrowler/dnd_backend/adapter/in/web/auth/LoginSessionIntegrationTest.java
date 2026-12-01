@@ -254,6 +254,16 @@ public class LoginSessionIntegrationTest {
 			.contentType(MediaType.APPLICATION_JSON)
 			.content("{}")
 		).andExpect(status().isBadRequest());
+
+		mockMvc.perform(post("/api/auth/password/reset/request")
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{}")
+		).andExpect(status().isBadRequest());
+
+		mockMvc.perform(post("/api/auth/password/reset/confirm")
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{}")
+		).andExpect(status().isBadRequest());
 		
 		mockMvc.perform(post("/api/auth/login")
 			.contentType(MediaType.APPLICATION_JSON)

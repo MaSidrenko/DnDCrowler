@@ -64,6 +64,33 @@ class UserProfileSecurityIntegrationTest {
 				.andExpect(status().isForbidden());
 	}
 
+	@Test
+	void rejectsAnonymousPasswordChange() throws Exception {
+		mockMvc.perform(put("/api/users/me/password")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{
+						  "currentPassword":"current123",
+						  "newPassword":"new-password"
+						}
+						"""))
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void rejectsPasswordChangeWithoutCsrf() throws Exception {
+		mockMvc.perform(put("/api/users/me/password")
+				.session(authenticatedSession())
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{
+						  "currentPassword":"current123",
+						  "newPassword":"new-password"
+						}
+						"""))
+				.andExpect(status().isForbidden());
+	}
+
 	private MockHttpSession authenticatedSession() {
 		AuthenticatedUserPrincipal principal =
 				new AuthenticatedUserPrincipal(

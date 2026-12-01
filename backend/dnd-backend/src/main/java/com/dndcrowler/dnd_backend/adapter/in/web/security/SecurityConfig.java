@@ -59,6 +59,8 @@ public class SecurityConfig {
 								"/api/auth/register",
 								"/api/auth/email/confirm",
 								"/api/auth/email/resend",
+								"/api/auth/password/reset/request",
+								"/api/auth/password/reset/confirm",
 								"/api/auth/login")
 						.permitAll()
 						.requestMatchers(
@@ -90,7 +92,13 @@ public class SecurityConfig {
 										"/api/auth/email/confirm"),
 								PathPatternRequestMatcher.pathPattern(
 										HttpMethod.POST,
-										"/api/auth/email/resend")))
+										"/api/auth/email/resend"),
+								PathPatternRequestMatcher.pathPattern(
+										HttpMethod.POST,
+										"/api/auth/password/reset/request"),
+								PathPatternRequestMatcher.pathPattern(
+										HttpMethod.POST,
+										"/api/auth/password/reset/confirm")))
 				.formLogin(AbstractHttpConfigurer::disable)
 				.httpBasic(AbstractHttpConfigurer::disable)
 				.securityContext(security -> security
