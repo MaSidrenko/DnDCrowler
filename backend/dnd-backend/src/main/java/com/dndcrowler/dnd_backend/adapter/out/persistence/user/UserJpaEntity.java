@@ -5,6 +5,7 @@ import java.time.Instant;
 import com.dndcrowler.dnd_backend.domain.model.User.User;
 import com.dndcrowler.dnd_backend.domain.model.User.UserRole;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -17,30 +18,35 @@ import jakarta.persistence.Table;
 @Table(name = "users")
 public class UserJpaEntity {
 	@Id
-	@GeneratedValue(strategy= GenerationType.IDENTITY)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	private String username;
 	private String email;
 	@Enumerated(EnumType.STRING)
 	private UserRole role;
+	@Column(name = "avatar_key", length = 512)
+	private String avatarKey;
 	private Instant createdAt;
 	private Instant updatedAt;
 	private Instant emailVerifiedAt;
+
 	protected UserJpaEntity() {
-		
+
 	}
+
 	public UserJpaEntity(User user) {
 		this.id = user.id();
 		this.username = user.username();
 		this.email = user.email();
 		this.role = user.role();
+		this.avatarKey = user.avatarKey();
 		this.createdAt = user.createdAt();
 		this.updatedAt = user.updatedAt();
 		this.emailVerifiedAt = user.emailVerifiedAt();
 	}
 
 	public User toDomain() {
-		return new User(id, username, email, role,
+		return new User(id, username, email, role, avatarKey,
 				createdAt, updatedAt, emailVerifiedAt);
 	}
 }

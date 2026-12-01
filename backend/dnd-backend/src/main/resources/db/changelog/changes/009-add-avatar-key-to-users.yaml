@@ -1,0 +1,18 @@
+databaseChangeLog: 
+  - changeSet:
+      id: 009-add-avatar-key-to-users
+      author: dark_soul
+      changes: 
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: avatar_key
+                  type: VARCHAR(512)
+                  constraints:
+                    nullable: true
+
+      rollback: 
+        - dropColumn:
+            tableName: users
+            columnName: avatar_key
