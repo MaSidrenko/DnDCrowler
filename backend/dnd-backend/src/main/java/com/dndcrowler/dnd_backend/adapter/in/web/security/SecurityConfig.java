@@ -18,6 +18,7 @@ import org.springframework.security.web.authentication.session.SessionAuthentica
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.csrf.CsrfFilter;
 
 import jakarta.servlet.DispatcherType;
 
@@ -25,10 +26,13 @@ import jakarta.servlet.DispatcherType;
 @EnableWebSecurity
 public class SecurityConfig {
 	private final LoginAuthenticationProvider loginAuthenticationProvider;
+	private final BlockedUserFilter blockedUserFilter;
 
 	public SecurityConfig(
-			LoginAuthenticationProvider loginAuthenticationProvider) {
+			LoginAuthenticationProvider loginAuthenticationProvider,
+			BlockedUserFilter blockedUserFilter) {
 		this.loginAuthenticationProvider = loginAuthenticationProvider;
+		this.blockedUserFilter = blockedUserFilter;
 	}
 
 	@Bean
@@ -78,6 +82,8 @@ public class SecurityConfig {
 								"/swagger-ui/**",
 								"/swagger-ui.html")
 						.permitAll()
+						.requestMatchers("/api/admin/**")
+						.hasRole("ADMIN")
 						.anyRequest().authenticated())
 				.sessionManagement(session -> session
 						.sessionCreationPolicy(
@@ -116,7 +122,8 @@ public class SecurityConfig {
 				.exceptionHandling(exceptions -> exceptions
 						.authenticationEntryPoint(
 								new HttpStatusEntryPoint(
-										HttpStatus.UNAUTHORIZED)));
+										HttpStatus.UNAUTHORIZED)))
+				.addFilterAfter(blockedUserFilter, CsrfFilter.class);
 
 		return http.build();
 	}

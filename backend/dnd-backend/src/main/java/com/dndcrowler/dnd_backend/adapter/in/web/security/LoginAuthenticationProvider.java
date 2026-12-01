@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
@@ -15,6 +16,7 @@ import com.dndcrowler.dnd_backend.application.port.in.LoginUserUseCase;
 import com.dndcrowler.dnd_backend.application.port.in.command.User.LoginUserCommand;
 import com.dndcrowler.dnd_backend.application.service.exception.EmailNotVerifiedException;
 import com.dndcrowler.dnd_backend.application.service.exception.InvalidCredentialsException;
+import com.dndcrowler.dnd_backend.application.service.exception.UserAccountBlockedException;
 import com.dndcrowler.dnd_backend.domain.model.User.User;
 
 @Component
@@ -43,6 +45,10 @@ public class LoginAuthenticationProvider implements AuthenticationProvider {
 			return UsernamePasswordAuthenticationToken
 					.authenticated(principal, null, authorities);
 
+		} catch (UserAccountBlockedException exception) {
+			throw new LockedException(
+					"User account is blocked",
+					exception);
 		} catch (EmailNotVerifiedException exception) {
 			throw new DisabledException(
 					"Email address is not verified",

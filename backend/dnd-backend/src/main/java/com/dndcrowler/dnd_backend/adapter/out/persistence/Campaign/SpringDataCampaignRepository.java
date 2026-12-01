@@ -8,14 +8,18 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import com.dndcrowler.dnd_backend.domain.model.Campaign.CampaignStatus;
+import com.dndcrowler.dnd_backend.domain.model.Campaign.CampaignModerationStatus;
 
 public interface SpringDataCampaignRepository extends 
 	JpaRepository<CampaignJpaEntity, Long>,
 	JpaSpecificationExecutor<CampaignJpaEntity> {
 	List<CampaignJpaEntity> findByGameMasterId(Long gameMasterId);
 
-	Optional<CampaignJpaEntity> findByIdAndStatusIn(
+	Optional<CampaignJpaEntity> findByIdAndStatusInAndModerationStatus(
 		Long campaignId,
-		Collection<CampaignStatus> statuses
+		Collection<CampaignStatus> statuses,
+		CampaignModerationStatus moderationStatus
 	);
+
+	long countByModerationStatus(CampaignModerationStatus status);
 }

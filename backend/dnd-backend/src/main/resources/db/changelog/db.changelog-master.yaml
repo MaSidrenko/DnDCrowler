@@ -32,3 +32,6 @@ databaseChangeLog:
     - include:
         file: changes/010-create-password-reset-tokens-table.yaml
         relativeToChangelogFile: true
+    - include:
+        file: changes/011-create-moderation.yaml
+        relativeToChangelogFile: true

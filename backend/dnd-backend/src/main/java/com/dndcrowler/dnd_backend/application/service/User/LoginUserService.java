@@ -11,8 +11,10 @@ import com.dndcrowler.dnd_backend.application.port.out.Password.PasswordHasherPo
 import com.dndcrowler.dnd_backend.application.port.out.User.UserRepositoryPort;
 import com.dndcrowler.dnd_backend.application.service.exception.EmailNotVerifiedException;
 import com.dndcrowler.dnd_backend.application.service.exception.InvalidCredentialsException;
+import com.dndcrowler.dnd_backend.application.service.exception.UserAccountBlockedException;
 import com.dndcrowler.dnd_backend.domain.model.Password.PasswordCredentials;
 import com.dndcrowler.dnd_backend.domain.model.User.User;
+import com.dndcrowler.dnd_backend.domain.model.User.UserStatus;
 
 @Service
 public class LoginUserService implements LoginUserUseCase {
@@ -46,6 +48,11 @@ public class LoginUserService implements LoginUserUseCase {
 		if(!passwordHasherPort.matches(command.password(), credentials.passwordHash())) {
 			log.debug("User login rejected: invalid credentials, userId={}", user.id());
 			throw new InvalidCredentialsException();
+		}
+
+		if (user.accountStatus() == UserStatus.BLOCKED) {
+			log.info("User login rejected: account is blocked, userId={}", user.id());
+			throw new UserAccountBlockedException();
 		}
 
 		if (user.emailVerifiedAt() == null) {

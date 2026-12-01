@@ -16,6 +16,7 @@ import com.dndcrowler.dnd_backend.application.service.exception.CampaignApplicat
 import com.dndcrowler.dnd_backend.application.service.exception.CampaignApplicationAlreadyExistsException;
 import com.dndcrowler.dnd_backend.application.service.exception.CampaignApplicationNotFoundException;
 import com.dndcrowler.dnd_backend.application.service.exception.CampaignFullException;
+import com.dndcrowler.dnd_backend.application.service.exception.CampaignHiddenException;
 import com.dndcrowler.dnd_backend.application.service.exception.CampaignMemberAlreadyExistsException;
 import com.dndcrowler.dnd_backend.application.service.exception.CampaignNotFoundException;
 import com.dndcrowler.dnd_backend.application.service.exception.CampaignNotRecruitingException;
@@ -201,6 +202,10 @@ public class CampaignApplicationService implements CampaignApplicationUseCase {
 	}
 
 	private void ensureRecruiting(Campaign campaign) {
+		if (!campaign.isPubliclyVisible()) {
+			throw new CampaignHiddenException(campaign.id());
+		}
+
 		if (campaign.status() == CampaignStatus.FULL) {
 			throw new CampaignFullException(campaign.id());
 		}
