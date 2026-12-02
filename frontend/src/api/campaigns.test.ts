@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getPublicCampaign, searchPublicCampaigns } from './campaigns'
+import { getMyCampaigns, getPublicCampaign, searchPublicCampaigns } from './campaigns'
 
 describe('campaign API', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -33,5 +33,17 @@ describe('campaign API', () => {
     await getPublicCampaign(42)
 
     expect(fetchMock.mock.calls[0][0]).toBe('/api/campaigns/public/42')
+  })
+
+  it('loads campaigns owned by the current game master', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('[]', {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await getMyCampaigns()
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/campaigns/me')
   })
 })

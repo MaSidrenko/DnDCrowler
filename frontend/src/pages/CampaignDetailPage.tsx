@@ -2,6 +2,7 @@ import { ArrowLeft, CalendarDays, Clock3, MapPin, Signal, UsersRound } from 'luc
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { getPublicCampaign, type Campaign } from '../api/campaigns'
+import { CampaignApplicationPanel } from '../components/CampaignApplicationPanel'
 import { campaignFormatLabel, campaignLevelLabel, campaignScheduleLabel, campaignStatusLabel, campaignTimeZoneLabel } from '../lib/campaigns'
 import { getErrorMessage } from '../lib/errors'
 
@@ -85,6 +86,7 @@ export function CampaignDetailPage() {
         <h2>Требования к участникам</h2>
         <p>{campaign.requirements || 'Особых требований нет.'}</p>
       </section>
+      <CampaignApplicationPanel campaign={campaign} />
     </main>
   )
 }
