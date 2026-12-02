@@ -5,6 +5,7 @@ import java.time.Instant;
 import com.dndcrowler.dnd_backend.domain.model.Campaign.Campaign;
 import com.dndcrowler.dnd_backend.domain.model.Campaign.CampaignFormat;
 import com.dndcrowler.dnd_backend.domain.model.Campaign.CampaignStatus;
+import com.dndcrowler.dnd_backend.domain.model.Campaign.CampaignModerationStatus;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -39,6 +40,12 @@ public class CampaignJpaEntity {
 	private CampaignScheduleJpaEmbeddable schedule;
 	@Column(nullable = false, columnDefinition = "TEXT")
 	private String requirements;
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 50)
+	private CampaignModerationStatus moderationStatus;
+	@Column(columnDefinition = "TEXT")
+	private String moderationReason;
+	private Instant moderatedAt;
 	private Instant createdAt;
 	private Instant updatedAt;
 
@@ -59,14 +66,30 @@ public class CampaignJpaEntity {
 		this.schedule = new CampaignScheduleJpaEmbeddable(
 				campaign.schedule());
 		this.requirements = campaign.requirements();
+		this.moderationStatus = campaign.moderationStatus();
+		this.moderationReason = campaign.moderationReason();
+		this.moderatedAt = campaign.moderatedAt();
 		this.createdAt = campaign.createdAt();
 		this.updatedAt = campaign.updatedAt();
 	}
 
 	public Campaign toDomain() {
-		return new Campaign(id, gameMasterId, name,
-				description, status, format,
-				maxPlayerCount, minLevel, maxLevel, schedule.toDomain(),
-				requirements, createdAt, updatedAt);
+		return new Campaign(
+				id,
+				gameMasterId,
+				name,
+				description,
+				status,
+				format,
+				maxPlayerCount,
+				minLevel,
+				maxLevel,
+				schedule.toDomain(),
+				requirements,
+				moderationStatus,
+				moderationReason,
+				moderatedAt,
+				createdAt,
+				updatedAt);
 	}
 }

@@ -15,6 +15,7 @@ import com.dndcrowler.dnd_backend.domain.exception.campaign.InvalidCampaignStatu
 import com.dndcrowler.dnd_backend.domain.exception.campaign.InvalidCampaignStatusTransitionException;
 import com.dndcrowler.dnd_backend.domain.exception.campaign.InvalidCampaignUpdatedAtBeforeCreatedAtException;
 import com.dndcrowler.dnd_backend.domain.exception.campaign.InvalidCampaignUpdatedAtException;
+import com.dndcrowler.dnd_backend.domain.exception.campaign.InvalidCampaignModerationStateException;
 
 public record Campaign(
 		Long id,
@@ -28,8 +29,43 @@ public record Campaign(
 		int maxLevel,
 		CampaignSchedule schedule,
 		String requirements,
+		CampaignModerationStatus moderationStatus,
+		String moderationReason,
+		Instant moderatedAt,
 		Instant createdAt,
 		Instant updatedAt) {
+	public Campaign(
+			Long id,
+			Long gameMasterId,
+			String name,
+			String description,
+			CampaignStatus status,
+			CampaignFormat format,
+			int maxPlayerCount,
+			int minLevel,
+			int maxLevel,
+			CampaignSchedule schedule,
+			String requirements,
+			Instant createdAt,
+			Instant updatedAt) {
+		this(
+				id,
+				gameMasterId,
+				name,
+				description,
+				status,
+				format,
+				maxPlayerCount,
+				minLevel,
+				maxLevel,
+				schedule,
+				requirements,
+				CampaignModerationStatus.VISIBLE,
+				null,
+				null,
+				createdAt,
+				updatedAt);
+	}
 
 	public Campaign {
 		if (gameMasterId == null || gameMasterId <= 0) {
@@ -58,6 +94,22 @@ public record Campaign(
 		}
 		if (requirements == null) {
 			throw new InvalidCampaignRequirementsException();
+		}
+		if (moderationStatus == null) {
+			throw new InvalidCampaignModerationStateException(
+					"Campaign moderation status is required");
+		}
+		if (moderationStatus == CampaignModerationStatus.HIDDEN
+				&& (moderationReason == null
+						|| moderationReason.isBlank()
+						|| moderatedAt == null)) {
+			throw new InvalidCampaignModerationStateException(
+					"Hidden campaign requires a reason and moderation time");
+		}
+		if (moderationStatus == CampaignModerationStatus.VISIBLE
+				&& (moderationReason != null || moderatedAt != null)) {
+			throw new InvalidCampaignModerationStateException(
+					"Visible campaign cannot have moderation details");
 		}
 		if (createdAt == null) {
 			throw new InvalidCampaignCreatedAtException();
@@ -94,6 +146,9 @@ public record Campaign(
 				maxLevel,
 				schedule,
 				requirements,
+				CampaignModerationStatus.VISIBLE,
+				null,
+				null,
 				now,
 				now);
 	}
@@ -119,6 +174,9 @@ public record Campaign(
 				maxLevel,
 				schedule,
 				requirements,
+				moderationStatus,
+				moderationReason,
+				moderatedAt,
 				createdAt,
 				Instant.now());
 	}
@@ -196,7 +254,69 @@ public record Campaign(
 				maxLevel,
 				schedule,
 				requirements,
+				moderationStatus,
+				moderationReason,
+				moderatedAt,
 				createdAt,
 				Instant.now());
+	}
+
+	public Campaign hide(String reason) {
+		if (moderationStatus == CampaignModerationStatus.HIDDEN) {
+			throw new InvalidCampaignModerationStateException(
+					"Campaign is already hidden");
+		}
+		if (reason == null || reason.isBlank()) {
+			throw new InvalidCampaignModerationStateException(
+					"Campaign hiding reason is required");
+		}
+
+		Instant now = Instant.now();
+		return withModeration(
+				CampaignModerationStatus.HIDDEN,
+				reason.trim(),
+				now,
+				now);
+	}
+
+	public Campaign restore() {
+		if (moderationStatus != CampaignModerationStatus.HIDDEN) {
+			throw new InvalidCampaignModerationStateException(
+					"Campaign is not hidden");
+		}
+
+		return withModeration(
+				CampaignModerationStatus.VISIBLE,
+				null,
+				null,
+				Instant.now());
+	}
+
+	public boolean isPubliclyVisible() {
+		return moderationStatus == CampaignModerationStatus.VISIBLE;
+	}
+
+	private Campaign withModeration(
+			CampaignModerationStatus newModerationStatus,
+			String newModerationReason,
+			Instant newModeratedAt,
+			Instant newUpdatedAt) {
+		return new Campaign(
+				id,
+				gameMasterId,
+				name,
+				description,
+				status,
+				format,
+				maxPlayerCount,
+				minLevel,
+				maxLevel,
+				schedule,
+				requirements,
+				newModerationStatus,
+				newModerationReason,
+				newModeratedAt,
+				createdAt,
+				newUpdatedAt);
 	}
 }

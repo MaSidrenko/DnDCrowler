@@ -4,6 +4,7 @@ import java.time.Instant;
 
 import com.dndcrowler.dnd_backend.domain.model.User.User;
 import com.dndcrowler.dnd_backend.domain.model.User.UserRole;
+import com.dndcrowler.dnd_backend.domain.model.User.UserStatus;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -24,8 +25,14 @@ public class UserJpaEntity {
 	private String email;
 	@Enumerated(EnumType.STRING)
 	private UserRole role;
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 50)
+	private UserStatus accountStatus;
 	@Column(name = "avatar_key", length = 512)
 	private String avatarKey;
+	@Column(columnDefinition = "TEXT")
+	private String moderationReason;
+	private Instant blockedAt;
 	private Instant createdAt;
 	private Instant updatedAt;
 	private Instant emailVerifiedAt;
@@ -39,14 +46,27 @@ public class UserJpaEntity {
 		this.username = user.username();
 		this.email = user.email();
 		this.role = user.role();
+		this.accountStatus = user.accountStatus();
 		this.avatarKey = user.avatarKey();
+		this.moderationReason = user.moderationReason();
+		this.blockedAt = user.blockedAt();
 		this.createdAt = user.createdAt();
 		this.updatedAt = user.updatedAt();
 		this.emailVerifiedAt = user.emailVerifiedAt();
 	}
 
 	public User toDomain() {
-		return new User(id, username, email, role, avatarKey,
-				createdAt, updatedAt, emailVerifiedAt);
+		return new User(
+				id,
+				username,
+				email,
+				role,
+				avatarKey,
+				accountStatus,
+				moderationReason,
+				blockedAt,
+				createdAt,
+				updatedAt,
+				emailVerifiedAt);
 	}
 }
