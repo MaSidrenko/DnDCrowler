@@ -189,6 +189,7 @@ input::placeholder { color: #97a39d; }
 .workspace-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; padding-bottom: 27px; border-bottom: 1px solid var(--border); }
 .workspace-heading h1 { margin: 7px 0 8px; font-size: 32px; }
 .workspace-heading p { margin: 0; color: var(--ink-soft); }
+.heading-actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
 .section-tabs { min-height: 58px; margin-bottom: 28px; display: flex; align-items: stretch; gap: 24px; border-bottom: 1px solid var(--border); }
 .section-tabs a { padding: 0 2px; display: flex; align-items: center; gap: 7px; border-bottom: 2px solid transparent; color: var(--ink-soft); font-size: 14px; }
 .section-tabs a:hover, .section-tabs a.active { color: var(--brand); border-bottom-color: var(--accent); }
@@ -326,6 +327,14 @@ input::placeholder { color: #97a39d; }
 .management-heading p { margin: 0; color: var(--ink-soft); }
 .management-page .application-workspace { padding-top: 29px; }
 .master-application-row { align-items: center; }
+.campaign-lifecycle { min-height: 92px; padding: 22px 0; display: flex; align-items: center; justify-content: space-between; gap: 28px; border-bottom: 1px solid var(--border); }
+.campaign-lifecycle h2 { margin: 0 0 5px; font-size: 17px; }
+.campaign-lifecycle p { margin: 0; color: var(--ink-soft); font-size: 13px; }
+.lifecycle-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.lifecycle-final { color: var(--ink-soft); font-size: 13px; font-weight: 700; }
+.campaign-form select { width: 100%; height: 46px; padding: 0 34px 0 12px; border: 1px solid #cbd6d0; border-radius: 5px; outline: none; color: var(--ink); background: var(--surface); }
+.campaign-form select:focus { border-color: var(--focus); box-shadow: 0 0 0 3px rgba(38,124,104,0.13); }
+.schedule-grid { grid-template-columns: minmax(180px, 1fr) minmax(150px, 0.7fr) minmax(220px, 1.2fr); }
 
 @media (max-width: 860px) {
   .auth-layout { grid-template-columns: 1fr; }
@@ -410,9 +419,12 @@ input::placeholder { color: #97a39d; }
   .application-row-actions, .decision-actions { justify-content: flex-end; }
   .decision-actions .secondary-button, .decision-actions .primary-button { flex: 1; }
   .membership-row { align-items: flex-start; }
-  .managed-campaign-row, .management-heading { align-items: stretch; flex-direction: column; }
+  .managed-campaign-row, .management-heading, .campaign-lifecycle { align-items: stretch; flex-direction: column; }
   .managed-campaign-row .secondary-button, .management-heading .secondary-button { align-self: flex-start; }
   .management-heading h1 { font-size: 27px; }
+  .workspace-heading .heading-actions { justify-content: flex-start; }
+  .lifecycle-actions { justify-content: flex-start; }
+  .schedule-grid { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

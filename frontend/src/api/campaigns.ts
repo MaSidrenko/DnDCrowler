@@ -1,4 +1,4 @@
-import { apiRequest } from './http'
+import { apiRequest, csrfRequest } from './http'
 
 export type CampaignFormat = 'ONLINE' | 'OFFLINE' | 'HYBRID'
 export type CampaignStatus = 'DRAFT' | 'RECRUITING' | 'FULL' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED'
@@ -33,6 +33,17 @@ export interface CampaignFilters {
   dayOfWeek?: DayOfWeek
 }
 
+export interface CampaignPayload {
+  name: string
+  description: string
+  format: CampaignFormat
+  maxPlayerCount: number
+  minLevel: number
+  maxLevel: number
+  schedule: CampaignSchedule
+  requirements: string
+}
+
 function campaignQuery(filters: CampaignFilters): string {
   const params = new URLSearchParams()
   if (filters.name) params.set('name', filters.name)
@@ -56,3 +67,20 @@ export const getMyCampaigns = (signal?: AbortSignal) =>
 
 export const getMyCampaign = (campaignId: number, signal?: AbortSignal) =>
   apiRequest<Campaign>(`/api/campaigns/me/${campaignId}`, { signal })
+
+export const createCampaign = (payload: CampaignPayload) =>
+  csrfRequest<Campaign>('/api/campaigns', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
+export const updateCampaign = (campaignId: number, payload: CampaignPayload) =>
+  csrfRequest<Campaign>(`/api/campaigns/${campaignId}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+
+export type CampaignStatusAction = 'publish' | 'start' | 'complete' | 'cancel'
+
+export const changeCampaignStatus = (campaignId: number, action: CampaignStatusAction) =>
+  csrfRequest<Campaign>(`/api/campaigns/${campaignId}/${action}`, { method: 'POST' })

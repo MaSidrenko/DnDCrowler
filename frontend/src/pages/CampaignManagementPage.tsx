@@ -1,4 +1,4 @@
-import { ArrowLeft, Check, Trash2, UserRound, X } from 'lucide-react'
+import { ArrowLeft, Check, CircleStop, Edit3, Flag, Play, Trash2, UserRound, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
@@ -10,7 +10,7 @@ import {
   type CampaignApplication,
   type CampaignMember,
 } from '../api/campaignApplications'
-import { getMyCampaign, type Campaign } from '../api/campaigns'
+import { changeCampaignStatus, getMyCampaign, type Campaign, type CampaignStatusAction } from '../api/campaigns'
 import { applicationStatusClass, applicationStatusLabel, dateTimeLabel } from '../lib/campaignApplications'
 import { campaignStatusLabel } from '../lib/campaigns'
 import { getErrorMessage } from '../lib/errors'
@@ -96,6 +96,24 @@ export function CampaignManagementPage() {
     }
   }
 
+  async function changeStatus(action: CampaignStatusAction) {
+    const confirmations: Partial<Record<CampaignStatusAction, string>> = {
+      start: 'Начать кампанию? После этого набор игроков будет закрыт.',
+      complete: 'Завершить кампанию? Это действие нельзя отменить.',
+      cancel: 'Отменить кампанию? Это действие нельзя отменить.',
+    }
+    if (confirmations[action] && !window.confirm(confirmations[action])) return
+    setActionId(`status-${action}`)
+    setError(null)
+    try {
+      setCampaign(await changeCampaignStatus(campaignId, action))
+    } catch (requestError) {
+      setError(getErrorMessage(requestError, 'Не удалось изменить статус кампании.'))
+    } finally {
+      setActionId(null)
+    }
+  }
+
   if (loading) return <main className="workspace-page"><div className="workspace-state" role="status">Загружаем управление кампанией...</div></main>
   if (error && !campaign) return <main className="workspace-page"><Link className="back-link" to="/campaign-management"><ArrowLeft size={17} /> К кампаниям</Link><div className="workspace-state" role="alert"><h1>Управление недоступно</h1><p>{error}</p></div></main>
   if (!campaign) return null
@@ -103,8 +121,19 @@ export function CampaignManagementPage() {
   return (
     <main className="workspace-page management-page">
       <Link className="back-link" to="/campaign-management"><ArrowLeft size={17} /> К кампаниям мастера</Link>
-      <header className="management-heading"><div><span className="eyebrow">{campaignStatusLabel(campaign.status)}</span><h1>{campaign.name}</h1><p>Заявки: {pendingCount} ожидают решения · Участники: {members.length} из {campaign.maxPlayerCount}</p></div><Link className="secondary-button" to={`/campaigns/${campaign.id}`}>Публичная страница</Link></header>
+      <header className="management-heading"><div><span className="eyebrow">{campaignStatusLabel(campaign.status)}</span><h1>{campaign.name}</h1><p>Заявки: {pendingCount} ожидают решения · Участники: {members.length} из {campaign.maxPlayerCount}</p></div><div className="heading-actions"><Link className="secondary-button" to={`/campaign-management/${campaign.id}/edit`}><Edit3 size={16} /> Редактировать</Link>{!['DRAFT', 'CANCELLED'].includes(campaign.status) && <Link className="secondary-button" to={`/campaigns/${campaign.id}`}>Публичная страница</Link>}</div></header>
       {error && <div className="notice error applications-notice" role="alert">{error}</div>}
+
+      <section className="campaign-lifecycle" aria-labelledby="campaign-lifecycle-title">
+        <div><h2 id="campaign-lifecycle-title">Статус кампании</h2><p>{campaignStatusLabel(campaign.status)}. Доступны только допустимые переходы.</p></div>
+        <div className="lifecycle-actions">
+          {campaign.status === 'DRAFT' && <button className="primary-button compact-button" type="button" disabled={actionId !== null} onClick={() => void changeStatus('publish')}><Flag size={16} /> Открыть набор</button>}
+          {(campaign.status === 'RECRUITING' || campaign.status === 'FULL') && <button className="primary-button compact-button" type="button" disabled={actionId !== null} onClick={() => void changeStatus('start')}><Play size={16} /> Начать игру</button>}
+          {campaign.status === 'IN_PROGRESS' && <button className="primary-button compact-button" type="button" disabled={actionId !== null} onClick={() => void changeStatus('complete')}><Check size={16} /> Завершить</button>}
+          {!['COMPLETED', 'CANCELLED'].includes(campaign.status) && <button className="secondary-button compact-button danger-button" type="button" disabled={actionId !== null} onClick={() => void changeStatus('cancel')}><CircleStop size={16} /> Отменить</button>}
+          {['COMPLETED', 'CANCELLED'].includes(campaign.status) && <span className="lifecycle-final">Изменение статуса недоступно</span>}
+        </div>
+      </section>
 
       <section className="application-workspace" aria-labelledby="campaign-applications-title">
         <div className="section-heading"><h2 id="campaign-applications-title">Заявки игроков</h2><p>Принятие добавит персонажа в состав кампании.</p></div>
