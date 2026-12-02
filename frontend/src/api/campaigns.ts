@@ -50,3 +50,9 @@ export function searchPublicCampaigns(filters: CampaignFilters, signal?: AbortSi
 export function getPublicCampaign(campaignId: number, signal?: AbortSignal): Promise<Campaign> {
   return apiRequest<Campaign>(`/api/campaigns/public/${campaignId}`, { signal })
 }
+
+export const getMyCampaigns = (signal?: AbortSignal) =>
+  apiRequest<Campaign[]>('/api/campaigns/me', { signal })
+
+export const getMyCampaign = (campaignId: number, signal?: AbortSignal) =>
+  apiRequest<Campaign>(`/api/campaigns/me/${campaignId}`, { signal })

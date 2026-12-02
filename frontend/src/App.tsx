@@ -6,12 +6,15 @@ import { AuthLayout } from './layouts/AuthLayout'
 import { PublicLayout } from './layouts/PublicLayout'
 import { CampaignDetailPage } from './pages/CampaignDetailPage'
 import { CampaignListPage } from './pages/CampaignListPage'
+import { CampaignManagementListPage } from './pages/CampaignManagementListPage'
+import { CampaignManagementPage } from './pages/CampaignManagementPage'
 import { CharacterDetailPage } from './pages/CharacterDetailPage'
 import { CharacterEditorPage } from './pages/CharacterEditorPage'
 import { CharacterListPage } from './pages/CharacterListPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { LoginPage } from './pages/LoginPage'
+import { MyApplicationsPage } from './pages/MyApplicationsPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { PublicCharacterListPage } from './pages/PublicCharacterListPage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -56,6 +59,9 @@ function App() {
               <Route path="/characters/new" element={<CharacterEditorPage />} />
               <Route path="/characters/:characterId" element={<CharacterDetailPage />} />
               <Route path="/characters/:characterId/edit" element={<CharacterEditorPage />} />
+              <Route path="/applications" element={<MyApplicationsPage />} />
+              <Route path="/campaign-management" element={<CampaignManagementListPage />} />
+              <Route path="/campaign-management/:campaignId" element={<CampaignManagementPage />} />
             </Route>
           </Route>
           <Route path="*" element={<NotFoundPage />} />
