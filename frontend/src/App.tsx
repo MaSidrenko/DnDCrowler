@@ -6,10 +6,14 @@ import { AuthLayout } from './layouts/AuthLayout'
 import { PublicLayout } from './layouts/PublicLayout'
 import { CampaignDetailPage } from './pages/CampaignDetailPage'
 import { CampaignListPage } from './pages/CampaignListPage'
+import { CharacterDetailPage } from './pages/CharacterDetailPage'
+import { CharacterEditorPage } from './pages/CharacterEditorPage'
+import { CharacterListPage } from './pages/CharacterListPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { PublicCharacterListPage } from './pages/PublicCharacterListPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
@@ -47,6 +51,11 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route index element={<DashboardPage />} />
+              <Route path="/characters" element={<CharacterListPage />} />
+              <Route path="/characters/public" element={<PublicCharacterListPage />} />
+              <Route path="/characters/new" element={<CharacterEditorPage />} />
+              <Route path="/characters/:characterId" element={<CharacterDetailPage />} />
+              <Route path="/characters/:characterId/edit" element={<CharacterEditorPage />} />
             </Route>
           </Route>
           <Route path="*" element={<NotFoundPage />} />

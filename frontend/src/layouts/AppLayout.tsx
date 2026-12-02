@@ -1,4 +1,4 @@
-import { Flag, LayoutDashboard, LogOut, Shield } from 'lucide-react'
+import { Flag, LayoutDashboard, LogOut, Shield, UsersRound } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { Brand } from '../components/Brand'
@@ -12,6 +12,7 @@ export function AppLayout() {
         <Brand />
         <nav className="main-nav" aria-label="Основная навигация">
           <NavLink to="/" end><LayoutDashboard size={19} /> Обзор</NavLink>
+          <NavLink to="/characters"><UsersRound size={19} /> Персонажи</NavLink>
           <NavLink to="/campaigns"><Flag size={19} /> Кампании</NavLink>
           {user?.role === 'ADMIN' && <span className="nav-role"><Shield size={17} /> Администратор</span>}
         </nav>
@@ -35,6 +36,11 @@ export function AppLayout() {
           </button>
         </header>
         <Outlet />
+        <nav className="mobile-nav" aria-label="Мобильная навигация">
+          <NavLink to="/" end><LayoutDashboard size={19} /><span>Обзор</span></NavLink>
+          <NavLink to="/characters"><UsersRound size={19} /><span>Персонажи</span></NavLink>
+          <NavLink to="/campaigns"><Flag size={19} /><span>Кампании</span></NavLink>
+        </nav>
       </div>
     </div>
   )
