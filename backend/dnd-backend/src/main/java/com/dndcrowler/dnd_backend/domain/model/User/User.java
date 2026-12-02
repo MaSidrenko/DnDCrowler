@@ -206,6 +206,25 @@ public record User(
 				emailVerifiedAt);
 	}
 
+	public User promoteToAdmin() {
+		if (role == UserRole.ADMIN) {
+			return this;
+		}
+
+		return new User(
+				id,
+				username,
+				email,
+				UserRole.ADMIN,
+				avatarKey,
+				accountStatus,
+				moderationReason,
+				blockedAt,
+				createdAt,
+				Instant.now(),
+				emailVerifiedAt);
+	}
+
 	private User copy(
 			String newUsername,
 			String newAvatarKey,

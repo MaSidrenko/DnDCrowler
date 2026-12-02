@@ -67,6 +67,14 @@ public class AdminModerationService implements AdminModerationUseCase {
 	}
 
 	@Override
+	@Transactional(readOnly = true)
+	public User getUser(Long userId, Long currentAdminId) {
+		ensureAdmin(currentAdminId);
+		return userRepository.findById(userId)
+				.orElseThrow(() -> new UserNotFoundException(userId));
+	}
+
+	@Override
 	@Transactional
 	public User blockUser(
 			Long userId,
@@ -123,6 +131,14 @@ public class AdminModerationService implements AdminModerationUseCase {
 			AdminCampaignSearchCriteria criteria) {
 		ensureAdmin(currentAdminId);
 		return adminCampaignRepository.searchCampaigns(criteria);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Campaign getCampaign(Long campaignId, Long currentAdminId) {
+		ensureAdmin(currentAdminId);
+		return campaignRepository.findById(campaignId)
+				.orElseThrow(() -> new CampaignNotFoundException(campaignId));
 	}
 
 	@Override

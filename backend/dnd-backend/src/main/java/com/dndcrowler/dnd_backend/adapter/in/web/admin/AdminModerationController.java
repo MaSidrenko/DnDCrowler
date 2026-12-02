@@ -67,6 +67,14 @@ public class AdminModerationController {
 				AdminUserResponse::from);
 	}
 
+	@GetMapping("/users/{userId}")
+	public AdminUserResponse user(
+			@PathVariable Long userId,
+			@AuthenticationPrincipal AuthenticatedUserPrincipal principal) {
+		return AdminUserResponse.from(
+				useCase.getUser(userId, principal.userId()));
+	}
+
 	@Operation(parameters = @Parameter(
 			name = "X-CSRF-TOKEN",
 			in = ParameterIn.HEADER,
@@ -119,6 +127,14 @@ public class AdminModerationController {
 				AdminCampaignResponse::from);
 	}
 
+	@GetMapping("/campaigns/{campaignId}")
+	public AdminCampaignResponse campaign(
+			@PathVariable Long campaignId,
+			@AuthenticationPrincipal AuthenticatedUserPrincipal principal) {
+		return AdminCampaignResponse.from(
+				useCase.getCampaign(campaignId, principal.userId()));
+	}
+
 	@Operation(parameters = @Parameter(
 			name = "X-CSRF-TOKEN",
 			in = ParameterIn.HEADER,
@@ -153,6 +169,7 @@ public class AdminModerationController {
 
 	@GetMapping("/moderation-actions")
 	public PageResponse<ModerationActionResponse> moderationActions(
+			@RequestParam(required = false) Long adminId,
 			@RequestParam(required = false) ModerationTargetType targetType,
 			@RequestParam(required = false) ModerationActionType actionType,
 			@RequestParam(required = false) Long targetId,
@@ -163,6 +180,7 @@ public class AdminModerationController {
 				useCase.searchActions(
 						principal.userId(),
 						new ModerationActionSearchCriteria(
+								adminId,
 								targetType,
 								actionType,
 								targetId,

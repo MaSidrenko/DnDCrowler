@@ -33,6 +33,12 @@ public class ModerationActionPersistenceAdapter
 		Specification<ModerationActionJpaEntity> specification =
 				Specification.unrestricted();
 
+		if (criteria.adminId() != null) {
+			specification = specification.and(
+					(root, query, cb) -> cb.equal(
+							root.get("adminId"),
+							criteria.adminId()));
+		}
 		if (criteria.targetType() != null) {
 			specification = specification.and(
 					(root, query, cb) -> cb.equal(

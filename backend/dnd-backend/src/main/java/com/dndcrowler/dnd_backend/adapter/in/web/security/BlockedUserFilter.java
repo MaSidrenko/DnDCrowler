@@ -12,7 +12,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.dndcrowler.dnd_backend.application.port.out.User.UserRepositoryPort;
 import com.dndcrowler.dnd_backend.domain.model.User.UserStatus;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

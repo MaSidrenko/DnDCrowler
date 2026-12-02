@@ -15,6 +15,8 @@ public interface AdminModerationUseCase {
 			Long currentAdminId,
 			AdminUserSearchCriteria criteria);
 
+	User getUser(Long userId, Long currentAdminId);
+
 	User blockUser(Long userId, AdminModerationCommand command);
 
 	User unblockUser(Long userId, AdminModerationCommand command);
@@ -22,6 +24,8 @@ public interface AdminModerationUseCase {
 	PageResult<Campaign> searchCampaigns(
 			Long currentAdminId,
 			AdminCampaignSearchCriteria criteria);
+
+	Campaign getCampaign(Long campaignId, Long currentAdminId);
 
 	Campaign hideCampaign(
 			Long campaignId,
