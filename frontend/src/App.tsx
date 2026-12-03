@@ -22,6 +22,12 @@ import { RegisterPage } from './pages/RegisterPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
+import { AdminAuditPage } from './pages/admin/AdminAuditPage'
+import { AdminCampaignDetailPage } from './pages/admin/AdminCampaignDetailPage'
+import { AdminCampaignsPage } from './pages/admin/AdminCampaignsPage'
+import { AdminDashboardPage } from './pages/admin/AdminDashboardPage'
+import { AdminUserDetailPage } from './pages/admin/AdminUserDetailPage'
+import { AdminUsersPage } from './pages/admin/AdminUsersPage'
 
 function ProtectedRoute() {
   const { status, user } = useAuth()
@@ -33,6 +39,11 @@ function AnonymousRoute() {
   const { status, user } = useAuth()
   if (status === 'loading') return <div className="app-loading" role="status">Проверяем сессию...</div>
   return user ? <Navigate to="/" replace /> : <Outlet />
+}
+
+function AdminRoute() {
+  const { user } = useAuth()
+  return user?.role === 'ADMIN' ? <Outlet /> : <Navigate to="/" replace />
 }
 
 function App() {
@@ -67,6 +78,14 @@ function App() {
               <Route path="/campaign-management/new" element={<CampaignEditorPage />} />
               <Route path="/campaign-management/:campaignId" element={<CampaignManagementPage />} />
               <Route path="/campaign-management/:campaignId/edit" element={<CampaignEditorPage />} />
+              <Route element={<AdminRoute />}>
+                <Route path="/admin" element={<AdminDashboardPage />} />
+                <Route path="/admin/users" element={<AdminUsersPage />} />
+                <Route path="/admin/users/:userId" element={<AdminUserDetailPage />} />
+                <Route path="/admin/campaigns" element={<AdminCampaignsPage />} />
+                <Route path="/admin/campaigns/:campaignId" element={<AdminCampaignDetailPage />} />
+                <Route path="/admin/actions" element={<AdminAuditPage />} />
+              </Route>
             </Route>
           </Route>
           <Route path="*" element={<NotFoundPage />} />

@@ -16,7 +16,7 @@ export function AppLayout() {
           <NavLink to="/campaigns"><Flag size={19} /> Кампании</NavLink>
           <NavLink to="/applications"><ClipboardList size={19} /> Заявки</NavLink>
           <NavLink to="/profile"><CircleUserRound size={19} /> Профиль</NavLink>
-          {user?.role === 'ADMIN' && <span className="nav-role"><Shield size={17} /> Администратор</span>}
+          {user?.role === 'ADMIN' && <NavLink className="nav-role" to="/admin"><Shield size={17} /> Администрирование</NavLink>}
         </nav>
         <div className="sidebar-account">
           <span className="avatar-fallback" aria-hidden="true">{user?.userName.charAt(0).toUpperCase()}</span>
@@ -33,9 +33,7 @@ export function AppLayout() {
         <header className="mobile-header">
           <Brand compact />
           <strong>PartyForge</strong>
-          <button className="icon-button" type="button" onClick={() => void signOut()} title="Выйти" aria-label="Выйти">
-            <LogOut size={19} />
-          </button>
+          <div className="mobile-header-actions">{user?.role === 'ADMIN' && <NavLink className="icon-button" to="/admin" title="Администрирование" aria-label="Администрирование"><Shield size={18} /></NavLink>}<button className="icon-button" type="button" onClick={() => void signOut()} title="Выйти" aria-label="Выйти"><LogOut size={19} /></button></div>
         </header>
         <Outlet />
         <nav className="mobile-nav" aria-label="Мобильная навигация">
