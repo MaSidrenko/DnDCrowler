@@ -1,0 +1,110 @@
+import { expect, test, type Page, type Route } from '@playwright/test'
+
+const regularUser = {
+  userId: 42,
+  userName: 'Алиса',
+  email: 'alice@example.com',
+  role: 'USER',
+}
+
+const adminUser = {
+  userId: 1,
+  userName: 'Администратор',
+  email: 'admin@example.com',
+  role: 'ADMIN',
+}
+
+function fulfillJson(route: Route, body: unknown, status = 200) {
+  return route.fulfill({
+    status,
+    contentType: 'application/json',
+    body: JSON.stringify(body),
+  })
+}
+
+async function mockDashboard(page: Page) {
+  await Promise.all([
+    page.route('**/api/characters/me', (route) => fulfillJson(route, [])),
+    page.route('**/api/campaigns/me', (route) => fulfillJson(route, [])),
+    page.route('**/api/campaign-applications/me', (route) => fulfillJson(route, [])),
+    page.route('**/api/campaign-members/me', (route) => fulfillJson(route, [])),
+  ])
+}
+
+test('redirects an anonymous visitor from the dashboard to login', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) =>
+    fulfillJson(route, { detail: 'Unauthorized' }, 401),
+  )
+
+  await page.goto('/')
+
+  await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByRole('heading', { name: 'Вход в PartyForge' })).toBeVisible()
+})
+
+test('logs in with a CSRF token and opens the account dashboard', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) =>
+    fulfillJson(route, { detail: 'Unauthorized' }, 401),
+  )
+  await page.route('**/api/auth/csrf', (route) => fulfillJson(route, {
+    headerName: 'X-CSRF-TOKEN',
+    parameterName: '_csrf',
+    token: 'e2e-csrf-token',
+  }))
+  await page.route('**/api/auth/login', async (route) => {
+    expect(route.request().headers()['x-csrf-token']).toBe('e2e-csrf-token')
+    expect(route.request().postDataJSON()).toEqual({
+      email: 'alice@example.com',
+      password: 'secret123',
+    })
+    await fulfillJson(route, regularUser)
+  })
+  await mockDashboard(page)
+
+  await page.goto('/login')
+  await page.getByLabel('Email').fill('alice@example.com')
+  await page.getByLabel('Пароль', { exact: true }).fill('secret123')
+  await page.getByRole('button', { name: 'Войти' }).click()
+
+  await expect(page).toHaveURL('http://127.0.0.1:4173/')
+  await expect(page.getByRole('heading', { name: 'Здравствуйте, Алиса' })).toBeVisible()
+  await expect(page.getByText('Персонажей пока нет')).toBeVisible()
+})
+
+test('does not allow a regular user to open the admin area', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) => fulfillJson(route, regularUser))
+  await mockDashboard(page)
+
+  await page.goto('/admin')
+
+  await expect(page).toHaveURL('http://127.0.0.1:4173/')
+  await expect(page.getByRole('heading', { name: 'Здравствуйте, Алиса' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Сводка системы' })).not.toBeVisible()
+})
+
+test('opens the admin dashboard for an administrator', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) => fulfillJson(route, adminUser))
+  await page.route('**/api/admin/dashboard', (route) => fulfillJson(route, {
+    totalUsers: 12,
+    activeUsers: 10,
+    blockedUsers: 2,
+    totalCampaigns: 8,
+    visibleCampaigns: 7,
+    hiddenCampaigns: 1,
+  }))
+  await page.route('**/api/admin/moderation-actions**', (route) => fulfillJson(route, {
+    content: [],
+    page: 0,
+    size: 5,
+    totalElements: 0,
+    totalPages: 0,
+  }))
+
+  await page.goto('/admin')
+
+  await expect(page).toHaveURL(/\/admin$/)
+  await expect(page.getByRole('heading', { name: 'Сводка системы' })).toBeVisible()
+  await expect(page.getByText('Всего пользователей')).toBeVisible()
+  await expect(page.getByText('12')).toBeVisible()
+  await expect(page.getByText('Действий модерации пока нет.')).toBeVisible()
+})
