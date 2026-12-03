@@ -20,6 +20,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { PublicCharacterListPage } from './pages/PublicCharacterListPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
+import { ProfilePage } from './pages/ProfilePage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
 
 function ProtectedRoute() {
@@ -61,6 +62,7 @@ function App() {
               <Route path="/characters/:characterId" element={<CharacterDetailPage />} />
               <Route path="/characters/:characterId/edit" element={<CharacterEditorPage />} />
               <Route path="/applications" element={<MyApplicationsPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
               <Route path="/campaign-management" element={<CampaignManagementListPage />} />
               <Route path="/campaign-management/new" element={<CampaignEditorPage />} />
               <Route path="/campaign-management/:campaignId" element={<CampaignManagementPage />} />
