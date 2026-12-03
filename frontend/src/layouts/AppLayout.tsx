@@ -1,4 +1,4 @@
-import { ClipboardList, Flag, LayoutDashboard, LogOut, Shield, UsersRound } from 'lucide-react'
+import { CircleUserRound, ClipboardList, Flag, LayoutDashboard, LogOut, Shield, UsersRound } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { Brand } from '../components/Brand'
@@ -15,6 +15,7 @@ export function AppLayout() {
           <NavLink to="/characters"><UsersRound size={19} /> Персонажи</NavLink>
           <NavLink to="/campaigns"><Flag size={19} /> Кампании</NavLink>
           <NavLink to="/applications"><ClipboardList size={19} /> Заявки</NavLink>
+          <NavLink to="/profile"><CircleUserRound size={19} /> Профиль</NavLink>
           {user?.role === 'ADMIN' && <span className="nav-role"><Shield size={17} /> Администратор</span>}
         </nav>
         <div className="sidebar-account">
@@ -42,6 +43,7 @@ export function AppLayout() {
           <NavLink to="/characters"><UsersRound size={19} /><span>Персонажи</span></NavLink>
           <NavLink to="/campaigns"><Flag size={19} /><span>Кампании</span></NavLink>
           <NavLink to="/applications"><ClipboardList size={19} /><span>Заявки</span></NavLink>
+          <NavLink to="/profile"><CircleUserRound size={19} /><span>Профиль</span></NavLink>
         </nav>
       </div>
     </div>
