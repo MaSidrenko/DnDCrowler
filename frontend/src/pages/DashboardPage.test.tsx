@@ -14,9 +14,11 @@ vi.mock('../api/characters')
 const authValue: AuthContextValue = {
   status: 'authenticated',
   user: { userId: 1, userName: 'Алиса', email: 'alice@example.com', role: 'USER' },
+  avatarRevision: 0,
   signIn: vi.fn(),
   signOut: vi.fn(),
   refreshSession: vi.fn(),
+  refreshAvatar: vi.fn(),
 }
 
 function renderDashboard() {
