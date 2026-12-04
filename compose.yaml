@@ -1,0 +1,68 @@
+name: partyforge
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-partyforge}
+      POSTGRES_USER: ${DB_USERNAME:-partyforge}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-partyforge}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "${MAILPIT_PORT:-8025}:8025"
+    volumes:
+      - mailpit-data:/data
+    environment:
+      MP_DATABASE: /data/mailpit.db
+      MP_MAX_MESSAGES: 500
+
+  backend:
+    build:
+      context: ./backend/dnd-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-partyforge}
+      DB_USERNAME: ${DB_USERNAME:-partyforge}
+      DB_PASSWORD: ${DB_PASSWORD:-partyforge}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      SMTP_USERNAME: ""
+      SMTP_PASSWORD: ""
+      SMTP_FROM: noreply@partyforge.local
+      SMTP_AUTH: "false"
+      SMTP_STARTTLS_ENABLE: "false"
+      SMTP_STARTTLS_REQUIRED: "false"
+      ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-}
+      AVATAR_STORAGE_PATH: /app/data/avatars
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    volumes:
+      - avatar-data:/app/data/avatars
+
+  frontend:
+    build:
+      context: ./frontend
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+
+volumes:
+  postgres-data:
+  mailpit-data:
+  avatar-data:
