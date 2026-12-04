@@ -24,7 +24,7 @@ function dateLabel(value: string): string {
 }
 
 export function ProfilePage() {
-  const { refreshSession } = useAuth()
+  const { refreshSession, refreshAvatar } = useAuth()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [username, setUsername] = useState('')
@@ -109,6 +109,7 @@ export function ProfilePage() {
       setSelectedAvatar(null)
       setAvatarPreview(null)
       setAvatarVersion(Date.now())
+      refreshAvatar()
       if (fileInputRef.current) fileInputRef.current.value = ''
       setAvatarMessage({ text: 'Аватар обновлён.', kind: 'success' })
     } catch (requestError) {
@@ -134,6 +135,7 @@ export function ProfilePage() {
       setProfile({ ...profile, avatarUrl: null })
       setSelectedAvatar(null)
       setAvatarPreview(null)
+      refreshAvatar()
       setAvatarMessage({ text: 'Аватар удалён.', kind: 'success' })
     } catch (requestError) {
       setAvatarMessage({ text: getErrorMessage(requestError, 'Не удалось удалить аватар.'), kind: 'error' })

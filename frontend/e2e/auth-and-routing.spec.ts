@@ -22,6 +22,12 @@ function fulfillJson(route: Route, body: unknown, status = 200) {
   })
 }
 
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/users/me/avatar**', (route) =>
+    fulfillJson(route, { detail: 'Avatar not found' }, 404),
+  )
+})
+
 async function mockDashboard(page: Page) {
   await Promise.all([
     page.route('**/api/characters/me', (route) => fulfillJson(route, [])),

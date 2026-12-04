@@ -1,7 +1,8 @@
-import { LogIn, UserRound } from 'lucide-react'
+import { LogIn } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { Brand } from '../components/Brand'
+import { UserAvatar } from '../components/UserAvatar'
 
 export function PublicLayout() {
   const { status, user } = useAuth()
@@ -16,7 +17,7 @@ export function PublicLayout() {
           </nav>
           <div className="public-account-actions">
             {status === 'authenticated' && user ? (
-              <Link className="secondary-button compact-button" to="/"><UserRound size={17} /> {user.userName}</Link>
+              <Link className="secondary-button compact-button" to="/"><UserAvatar name={user.userName} size="small" /> {user.userName}</Link>
             ) : status === 'anonymous' ? (
               <>
                 <Link className="text-link-button" to="/login"><LogIn size={17} /> Войти</Link>
