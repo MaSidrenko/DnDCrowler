@@ -60,6 +60,7 @@ public class CharacterService implements CharacterUseCase {
 	}
 
 	@Override
+	@Transactional(readOnly = true)
 	public Character getCharacterById(Long id, Long currentUserId) {
 		Character character = characterRepositoryPort.findById(id).orElseThrow(
 				() -> new CharacterNotFoundException(id));
@@ -68,6 +69,19 @@ public class CharacterService implements CharacterUseCase {
 		boolean isPublic = character.characterVisibility() == CharacterVisibility.PUBLIC;
 
 		if (!isPublic && !isOwner) {
+			throw new CharacterNotFoundException(id);
+		}
+
+		return character;
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Character getPublicCharacterById(Long id) {
+		Character character = characterRepositoryPort.findById(id).orElseThrow(
+				() -> new CharacterNotFoundException(id));
+
+		if (character.characterVisibility() != CharacterVisibility.PUBLIC) {
 			throw new CharacterNotFoundException(id);
 		}
 

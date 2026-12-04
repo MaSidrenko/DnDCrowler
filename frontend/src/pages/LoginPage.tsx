@@ -22,7 +22,7 @@ export function LoginPage() {
     setPending(true)
     try {
       await signIn({ email: email.trim(), password })
-      navigate('/', { replace: true })
+      navigate('/dashboard', { replace: true })
     } catch (requestError) {
       setError(getErrorMessage(requestError, 'Не удалось войти. Попробуйте ещё раз.'))
     } finally {

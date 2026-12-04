@@ -19,6 +19,8 @@ public interface CharacterUseCase {
 
 	Character getCharacterById(Long id, Long currentUserId);
 
+	Character getPublicCharacterById(Long id);
+
 	List<Character> getMyCharacters(Long ownerId);
 
 	List<Character> getPublicCharacters();

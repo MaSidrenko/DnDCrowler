@@ -79,6 +79,12 @@ public class CharacterController {
 				.toList();
 	}
 
+	@GetMapping("/public/{characterId}")
+	public CharacterResponse getPublicCharacterById(@PathVariable Long characterId) {
+		return CharacterResponse.from(
+				useCase.getPublicCharacterById(characterId));
+	}
+
 	@GetMapping("/{characterId}")
 	public CharacterResponse getCharacterById(@PathVariable Long characterId,
 			@AuthenticationPrincipal AuthenticatedUserPrincipal principal) {

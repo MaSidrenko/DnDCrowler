@@ -82,6 +82,9 @@ export const getMyCharacters = (signal?: AbortSignal) =>
 export const getCharacter = (characterId: number, signal?: AbortSignal) =>
   apiRequest<Character>(`/api/characters/${characterId}`, { signal })
 
+export const getPublicCharacter = (characterId: number, signal?: AbortSignal) =>
+  apiRequest<Character>(`/api/characters/public/${characterId}`, { signal })
+
 export function searchPublicCharacters(filters: CharacterSearchFilters, signal?: AbortSignal) {
   const search = new URLSearchParams()
   if (filters.name) search.set('name', filters.name)

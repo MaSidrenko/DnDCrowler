@@ -11,11 +11,13 @@ import {
 import { CharacterCard } from '../components/CharacterCard'
 import { classOptions, raceOptions } from '../lib/characters'
 import { getErrorMessage } from '../lib/errors'
+import { useAuth } from '../auth/useAuth'
 
 const validRace = new Set(raceOptions.map((option) => option.value))
 const validClass = new Set(classOptions.map((option) => option.value))
 
 export function PublicCharacterListPage() {
+  const { user } = useAuth()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const [characters, setCharacters] = useState<Character[]>([])
@@ -72,7 +74,7 @@ export function PublicCharacterListPage() {
       </header>
 
       <nav className="section-tabs" aria-label="Разделы персонажей">
-        <Link to="/characters">Мои персонажи</Link>
+        {user && <Link to="/characters">Мои персонажи</Link>}
         <Link className="active" to="/characters/public"><Search size={16} /> Публичные</Link>
       </nav>
 
@@ -108,7 +110,7 @@ export function PublicCharacterListPage() {
       )}
       {!loading && !error && characters.length > 0 && (
         <section className="character-grid" aria-label="Публичные персонажи">
-          {characters.map((character) => <CharacterCard key={character.id} character={character} />)}
+          {characters.map((character) => <CharacterCard key={character.id} character={character} detailPath={`/characters/public/${character.id}`} />)}
         </section>
       )}
     </main>

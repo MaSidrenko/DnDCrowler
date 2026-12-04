@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createCharacter,
+  getPublicCharacter,
   searchPublicCharacters,
   updateCharacter,
   type CreateCharacterPayload,
@@ -36,6 +37,23 @@ describe('character API', () => {
     await searchPublicCharacters({ name: 'Aria', race: 'ELF', characterClass: 'ROGUE' })
 
     expect(fetchMock.mock.calls[0][0]).toBe('/api/characters/public?name=Aria&race=ELF&characterClass=ROGUE')
+  })
+
+  it('loads a public character through the anonymous endpoint', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      id: 21,
+      ownerId: 7,
+      level: 1,
+      ...characterPayload,
+    }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await getPublicCharacter(21)
+
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/characters/public/21')
   })
 
   it('creates a character with CSRF and without an owner supplied by the client', async () => {

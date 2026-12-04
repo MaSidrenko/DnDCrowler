@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import { Brand } from '../components/Brand'
+import { ThemeToggle } from '../components/ThemeToggle'
 
 export function AuthLayout() {
   return (
@@ -13,6 +14,7 @@ export function AuthLayout() {
         </div>
       </aside>
       <section className="auth-workspace">
+        <ThemeToggle className="auth-theme-toggle" />
         <div className="auth-mobile-brand"><Brand /></div>
         <Outlet />
       </section>

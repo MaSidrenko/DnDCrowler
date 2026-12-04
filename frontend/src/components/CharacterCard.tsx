@@ -5,9 +5,10 @@ import { classLabel, raceLabel } from '../lib/characters'
 
 interface CharacterCardProps {
   character: Character
+  detailPath?: string
 }
 
-export function CharacterCard({ character }: CharacterCardProps) {
+export function CharacterCard({ character, detailPath = `/characters/${character.id}` }: CharacterCardProps) {
   return (
     <article className="character-card">
       <div className="character-card-topline">
@@ -17,13 +18,13 @@ export function CharacterCard({ character }: CharacterCardProps) {
         </span>
       </div>
       <div className="character-card-copy">
-        <h2><Link to={`/characters/${character.id}`}>{character.name}</Link></h2>
+        <h2><Link to={detailPath}>{character.name}</Link></h2>
         <p>{raceLabel(character.race)} · {classLabel(character.characterClass)}</p>
       </div>
       <p className="character-description">{character.description}</p>
       <div className="character-card-footer">
         <span><Shield size={15} /> Навыков: {character.skills.length}</span>
-        <Link to={`/characters/${character.id}`}>Открыть лист</Link>
+        <Link to={detailPath}>Открыть лист</Link>
       </div>
     </article>
   )
