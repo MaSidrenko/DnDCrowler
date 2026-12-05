@@ -36,8 +36,8 @@ export function CharacterListPage() {
       </header>
 
       <nav className="section-tabs" aria-label="Разделы персонажей">
-        <Link className="active" to="/characters">Мои персонажи</Link>
         <Link to="/characters/public"><Search size={16} /> Публичные</Link>
+        <Link className="active" to="/characters">Мои персонажи</Link>
       </nav>
 
       {loading && <div className="workspace-state" role="status">Загружаем персонажей...</div>}

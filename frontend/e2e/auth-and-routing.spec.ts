@@ -220,6 +220,57 @@ test('shows only one character creation action on an empty character page', asyn
   await expect(page.getByText('Пока нет персонажей')).toBeVisible()
 })
 
+test('opens public characters from the main navigation for an authenticated user', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) => fulfillJson(route, regularUser))
+  await page.route('**/api/characters/public**', (route) => fulfillJson(route, []))
+  await mockDashboard(page)
+
+  await page.goto('/dashboard')
+  await page.getByRole('link', { name: 'Персонажи' }).click()
+
+  await expect(page).toHaveURL(/\/characters\/public$/)
+  await expect(page.getByRole('heading', { name: 'Публичные персонажи' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Публичные' })).toHaveClass(/active/)
+})
+
+test('shows incoming campaign applications without a separate master button', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) => fulfillJson(route, regularUser))
+  await page.route('**/api/campaign-applications/me', (route) => fulfillJson(route, []))
+  await page.route('**/api/campaign-members/me', (route) => fulfillJson(route, []))
+  await page.route('**/api/campaigns/me', (route) => fulfillJson(route, [{
+    id: 21,
+    gameMasterId: regularUser.userId,
+    name: 'Тени над портом',
+    description: 'Городское приключение',
+    status: 'RECRUITING',
+    format: 'ONLINE',
+    maxPlayerCount: 5,
+    minLevel: 3,
+    maxLevel: 6,
+    schedule: { dayOfWeek: 'SATURDAY', startTime: '18:00:00', timeZone: 'Europe/Moscow' },
+    requirements: '',
+    createdAt: '2026-11-01T10:00:00Z',
+    updatedAt: '2026-12-01T10:00:00Z',
+  }]))
+  await page.route('**/api/campaigns/21/applications', (route) => fulfillJson(route, [{
+    id: 32,
+    campaignId: 21,
+    applicantId: 2,
+    characterId: 12,
+    status: 'PENDING',
+    message: 'Хочу присоединиться',
+    createdAt: '2026-12-02T11:00:00Z',
+    updatedAt: '2026-12-02T11:00:00Z',
+  }]))
+
+  await page.goto('/applications')
+
+  await expect(page.getByRole('heading', { name: 'Заявки в мои кампании' })).toBeVisible()
+  await expect(page.getByText('Тени над портом')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Рассмотреть' })).toHaveAttribute('href', '/campaign-management/21')
+  await expect(page.getByRole('link', { name: 'Я мастер' })).toHaveCount(0)
+})
+
 test('keeps profile actions together and exposes avatar crop controls', async ({ page }) => {
   await page.route('**/api/auth/me', (route) => fulfillJson(route, regularUser))
   await page.route('**/api/users/me', (route) => fulfillJson(route, {

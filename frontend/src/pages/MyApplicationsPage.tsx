@@ -2,6 +2,7 @@ import { ClipboardList, DoorOpen, ExternalLink, LogOut, XCircle } from 'lucide-r
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  getApplicationsForCampaigns,
   getMyApplications,
   getMyMemberships,
   leaveCampaign,
@@ -9,11 +10,14 @@ import {
   type CampaignApplication,
   type CampaignMember,
 } from '../api/campaignApplications'
+import { getMyCampaigns, type Campaign } from '../api/campaigns'
 import { applicationStatusClass, applicationStatusLabel, dateTimeLabel } from '../lib/campaignApplications'
 import { getErrorMessage } from '../lib/errors'
 
 export function MyApplicationsPage() {
   const [applications, setApplications] = useState<CampaignApplication[]>([])
+  const [incomingApplications, setIncomingApplications] = useState<CampaignApplication[]>([])
+  const [managedCampaigns, setManagedCampaigns] = useState<Campaign[]>([])
   const [memberships, setMemberships] = useState<CampaignMember[]>([])
   const [loading, setLoading] = useState(true)
   const [actionId, setActionId] = useState<string | null>(null)
@@ -21,10 +25,20 @@ export function MyApplicationsPage() {
 
   useEffect(() => {
     const controller = new AbortController()
-    Promise.all([getMyApplications(controller.signal), getMyMemberships(controller.signal)])
-      .then(([applicationResult, membershipResult]) => {
+    const campaignsRequest = getMyCampaigns(controller.signal)
+    Promise.all([
+      getMyApplications(controller.signal),
+      getMyMemberships(controller.signal),
+      campaignsRequest,
+      campaignsRequest.then((campaigns) => (
+        getApplicationsForCampaigns(campaigns.map(({ id }) => id), controller.signal)
+      )),
+    ])
+      .then(([applicationResult, membershipResult, campaignResult, incomingResult]) => {
         setApplications(applicationResult)
         setMemberships(membershipResult)
+        setManagedCampaigns(campaignResult)
+        setIncomingApplications(incomingResult)
       })
       .catch((requestError: unknown) => {
         if (requestError instanceof DOMException && requestError.name === 'AbortError') return
@@ -64,13 +78,37 @@ export function MyApplicationsPage() {
     }
   }
 
+  const campaignNames = new Map(managedCampaigns.map(({ id, name }) => [id, name]))
+  const sortedIncomingApplications = [...incomingApplications].sort((left, right) => {
+    if (left.status === 'PENDING' && right.status !== 'PENDING') return -1
+    if (left.status !== 'PENDING' && right.status === 'PENDING') return 1
+    return Date.parse(right.updatedAt) - Date.parse(left.updatedAt)
+  })
+  const pendingIncomingCount = incomingApplications.filter(({ status }) => status === 'PENDING').length
+
   return (
     <main className="workspace-page applications-page">
-      <header className="workspace-heading"><div><span className="eyebrow">Поиск группы</span><h1>Заявки и участие</h1><p>Следите за ответами мастеров и текущими кампаниями.</p></div><Link className="secondary-button" to="/campaign-management">Я мастер</Link></header>
+      <header className="workspace-heading"><div><span className="eyebrow">Игровые группы</span><h1>Заявки и участие</h1><p>Рассматривайте обращения игроков и следите за собственными заявками.</p></div></header>
       {error && <div className="notice error applications-notice" role="alert">{error}</div>}
       {loading && <div className="workspace-state" role="status">Загружаем заявки...</div>}
       {!loading && (
         <>
+          <section className="application-workspace" id="incoming" aria-labelledby="incoming-applications-title">
+            <div className="section-heading"><h2 id="incoming-applications-title">Заявки в мои кампании</h2><p>{pendingIncomingCount > 0 ? `Ожидают решения: ${pendingIncomingCount}.` : 'Новых заявок на рассмотрение нет.'}</p></div>
+            {sortedIncomingApplications.length === 0 ? (
+              <div className="compact-empty"><ClipboardList size={25} /><div><strong>Входящих заявок пока нет</strong><p>{managedCampaigns.length === 0 ? 'Создайте кампанию и откройте набор игроков.' : 'Новые обращения игроков появятся здесь.'}</p></div><Link to={managedCampaigns.length === 0 ? '/campaign-management/new' : '/campaign-management'}>{managedCampaigns.length === 0 ? 'Создать кампанию' : 'Мои кампании'}</Link></div>
+            ) : (
+              <div className="application-list">
+                {sortedIncomingApplications.map((application) => (
+                  <article className="application-row master-application-row" key={application.id}>
+                    <div className="application-row-main"><span className={applicationStatusClass(application.status)}>{applicationStatusLabel(application.status)}</span><h3>{campaignNames.get(application.campaignId) ?? `Кампания #${application.campaignId}`}</h3><p>{application.message || 'Без сопроводительного сообщения.'}</p><small>Игрок #{application.applicantId} · персонаж #{application.characterId} · {dateTimeLabel(application.createdAt)}</small></div>
+                    <div className="application-row-actions"><Link className="secondary-button compact-button" to={`/campaign-management/${application.campaignId}`}>{application.status === 'PENDING' ? 'Рассмотреть' : 'Открыть кампанию'}</Link></div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+
           <section className="application-workspace" aria-labelledby="my-applications-title">
             <div className="section-heading"><h2 id="my-applications-title">Мои заявки</h2><p>Заявку можно отозвать, пока мастер её не рассмотрел.</p></div>
             {applications.length === 0 ? <div className="compact-empty"><ClipboardList size={25} /><div><strong>Заявок пока нет</strong><p>Откройте каталог и выберите подходящую кампанию.</p></div><Link to="/campaigns">Найти кампанию</Link></div> : (

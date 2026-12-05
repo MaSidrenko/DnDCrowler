@@ -38,6 +38,13 @@ export const getMyApplications = (signal?: AbortSignal) =>
 export const getCampaignApplications = (campaignId: number, signal?: AbortSignal) =>
   apiRequest<CampaignApplication[]>(`/api/campaigns/${campaignId}/applications`, { signal })
 
+export const getApplicationsForCampaigns = async (campaignIds: number[], signal?: AbortSignal) => {
+  const applicationGroups = await Promise.all(
+    campaignIds.map((campaignId) => getCampaignApplications(campaignId, signal)),
+  )
+  return applicationGroups.flat()
+}
+
 export const acceptCampaignApplication = (applicationId: number) =>
   csrfRequest<CampaignApplication>(`/api/campaign-applications/${applicationId}/accept`, { method: 'POST' })
 

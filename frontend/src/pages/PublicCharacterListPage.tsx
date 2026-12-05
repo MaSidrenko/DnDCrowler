@@ -77,8 +77,8 @@ export function PublicCharacterListPage() {
       </header>
 
       <nav className="section-tabs" aria-label="Разделы персонажей">
-        {user && <Link to="/characters">Мои персонажи</Link>}
         <Link className="active" to="/characters/public"><Search size={16} /> Публичные</Link>
+        {user && <Link to="/characters">Мои персонажи</Link>}
       </nav>
 
       <form className="character-filters" key={searchParams.toString()} onSubmit={submitFilters}>

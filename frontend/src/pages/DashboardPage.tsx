@@ -11,7 +11,13 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getMyApplications, getMyMemberships, type CampaignApplication, type CampaignMember } from '../api/campaignApplications'
+import {
+  getApplicationsForCampaigns,
+  getMyApplications,
+  getMyMemberships,
+  type CampaignApplication,
+  type CampaignMember,
+} from '../api/campaignApplications'
 import { getMyCampaigns, type Campaign } from '../api/campaigns'
 import { getMyCharacters, type Character } from '../api/characters'
 import { useAuth } from '../auth/useAuth'
@@ -24,6 +30,7 @@ interface DashboardData {
   characters: Character[]
   campaigns: Campaign[]
   applications: CampaignApplication[]
+  incomingApplications: CampaignApplication[]
   memberships: CampaignMember[]
 }
 
@@ -35,13 +42,17 @@ export function DashboardPage() {
 
   useEffect(() => {
     const controller = new AbortController()
+    const campaignsRequest = getMyCampaigns(controller.signal)
     Promise.all([
       getMyCharacters(controller.signal),
-      getMyCampaigns(controller.signal),
+      campaignsRequest,
       getMyApplications(controller.signal),
       getMyMemberships(controller.signal),
-    ]).then(([characters, campaigns, applications, memberships]) => {
-      setData({ characters, campaigns, applications, memberships })
+      campaignsRequest.then((campaigns) => (
+        getApplicationsForCampaigns(campaigns.map(({ id }) => id), controller.signal)
+      )),
+    ]).then(([characters, campaigns, applications, memberships, incomingApplications]) => {
+      setData({ characters, campaigns, applications, memberships, incomingApplications })
     }).catch((requestError: unknown) => {
       if (requestError instanceof DOMException && requestError.name === 'AbortError') return
       setError(getErrorMessage(requestError, 'Не удалось загрузить обзор аккаунта.'))
@@ -54,16 +65,20 @@ export function DashboardPage() {
   const activeCampaignCount = data?.campaigns.filter(
     ({ status }) => status !== 'COMPLETED' && status !== 'CANCELLED',
   ).length ?? 0
-  const pendingApplicationCount = data?.applications.filter(({ status }) => status === 'PENDING').length ?? 0
+  const pendingIncomingApplications = data?.incomingApplications.filter(({ status }) => status === 'PENDING') ?? []
   const recentCampaigns = [...(data?.campaigns ?? [])]
     .sort((left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt))
     .slice(0, 3)
   const recentApplications = [...(data?.applications ?? [])]
     .sort((left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt))
     .slice(0, 3)
+  const recentIncomingApplications = [...pendingIncomingApplications]
+    .sort((left, right) => Date.parse(right.updatedAt) - Date.parse(left.updatedAt))
+    .slice(0, 3)
   const recentMemberships = [...(data?.memberships ?? [])]
     .sort((left, right) => Date.parse(right.joinedAt) - Date.parse(left.joinedAt))
     .slice(0, 3)
+  const campaignNames = new Map(data?.campaigns.map(({ id, name }) => [id, name]) ?? [])
 
   return (
     <main className="dashboard-page">
@@ -75,7 +90,6 @@ export function DashboardPage() {
         </div>
         <div className="heading-actions">
           <Link className="secondary-button" to="/campaigns"><Search size={17} /> Найти игру</Link>
-          <Link className="primary-button" to="/characters/new"><Plus size={17} /> Создать персонажа</Link>
         </div>
       </header>
 
@@ -87,7 +101,7 @@ export function DashboardPage() {
           <section className="dashboard-metrics" aria-label="Сводка аккаунта">
             <Link to="/characters"><UsersRound size={20} /><span>Персонажи</span><strong>{data.characters.length}</strong></Link>
             <Link to="/campaign-management"><Flag size={20} /><span>Активные кампании</span><strong>{activeCampaignCount}</strong></Link>
-            <Link to="/applications"><ClipboardList size={20} /><span>Заявки на рассмотрении</span><strong>{pendingApplicationCount}</strong></Link>
+            <Link to="/applications#incoming"><ClipboardList size={20} /><span>Заявки в мои кампании</span><strong>{pendingIncomingApplications.length}</strong></Link>
             <Link to="/applications"><Swords size={20} /><span>Участие в кампаниях</span><strong>{data.memberships.length}</strong></Link>
           </section>
 
@@ -131,7 +145,7 @@ export function DashboardPage() {
             </section>
 
             <section className="dashboard-panel" aria-labelledby="dashboard-applications-title">
-              <header><div><h2 id="dashboard-applications-title">Последние заявки</h2><p>Текущий статус заявок в игровые группы.</p></div><Link to="/applications">Все заявки</Link></header>
+              <header><div><h2 id="dashboard-applications-title">Мои заявки</h2><p>Текущий статус заявок в игровые группы.</p></div><Link to="/applications">Все заявки</Link></header>
               {recentApplications.length === 0 ? (
                 <div className="dashboard-empty"><ClipboardList size={22} /><span><strong>Заявок пока нет</strong><small>Выберите кампанию в каталоге.</small></span></div>
               ) : (
@@ -139,6 +153,22 @@ export function DashboardPage() {
                   {recentApplications.map((application) => (
                     <Link key={application.id} to={`/campaigns/${application.campaignId}`}>
                       <span><strong>Кампания #{application.campaignId}</strong><small>Персонаж #{application.characterId} · {dateTimeLabel(application.updatedAt)}</small></span>
+                      <b className={applicationStatusClass(application.status)}>{applicationStatusLabel(application.status)}</b>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            <section className="dashboard-panel" aria-labelledby="dashboard-incoming-title">
+              <header><div><h2 id="dashboard-incoming-title">Входящие заявки</h2><p>Игроки, ожидающие решения по вашим кампаниям.</p></div><Link to="/applications#incoming">Рассмотреть все</Link></header>
+              {recentIncomingApplications.length === 0 ? (
+                <div className="dashboard-empty"><ClipboardList size={22} /><span><strong>Новых заявок нет</strong><small>Новые обращения игроков появятся здесь.</small></span></div>
+              ) : (
+                <div className="dashboard-list">
+                  {recentIncomingApplications.map((application) => (
+                    <Link key={application.id} to={`/campaign-management/${application.campaignId}`}>
+                      <span><strong>{campaignNames.get(application.campaignId) ?? `Кампания #${application.campaignId}`}</strong><small>Игрок #{application.applicantId} · персонаж #{application.characterId}</small></span>
                       <b className={applicationStatusClass(application.status)}>{applicationStatusLabel(application.status)}</b>
                     </Link>
                   ))}

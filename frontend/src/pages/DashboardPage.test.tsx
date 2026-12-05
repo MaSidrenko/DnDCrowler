@@ -71,6 +71,16 @@ describe('DashboardPage', () => {
       createdAt: '2026-12-01T11:00:00Z',
       updatedAt: '2026-12-01T11:00:00Z',
     }])
+    vi.mocked(applicationApi.getApplicationsForCampaigns).mockResolvedValue([{
+      id: 32,
+      campaignId: 21,
+      applicantId: 2,
+      characterId: 12,
+      status: 'PENDING',
+      message: 'Хочу присоединиться',
+      createdAt: '2026-12-02T11:00:00Z',
+      updatedAt: '2026-12-02T11:00:00Z',
+    }])
     vi.mocked(applicationApi.getMyMemberships).mockResolvedValue([{
       id: 41,
       campaignId: 23,
@@ -86,9 +96,11 @@ describe('DashboardPage', () => {
     expect(screen.getByText('Собираем данные аккаунта...')).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Мои персонажи' })).toBeInTheDocument()
     expect(screen.getByText('Ария')).toBeInTheDocument()
-    expect(screen.getByText('Тени над портом')).toBeInTheDocument()
+    expect(screen.getAllByText('Тени над портом')).toHaveLength(2)
     expect(screen.getByText('Кампания #22')).toBeInTheDocument()
     expect(screen.getByText('Кампания #23')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Входящие заявки' })).toBeInTheDocument()
+    expect(screen.getByText('Игрок #2 · персонаж #12')).toBeInTheDocument()
     expect(screen.getAllByText('1')).toHaveLength(4)
   })
 

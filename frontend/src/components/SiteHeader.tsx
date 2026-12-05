@@ -23,8 +23,6 @@ export function SiteHeader() {
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
 
-  const charactersPath = user ? '/characters' : '/characters/public'
-
   return (
     <header className="site-header">
       <div className="site-header-inner">
@@ -56,7 +54,7 @@ export function SiteHeader() {
             <Flag size={17} /> Кампании
           </NavLink>
           <NavLink
-            to={charactersPath}
+            to="/characters/public"
             className={() => location.pathname.startsWith('/characters') ? 'active' : undefined}
           >
             <UsersRound size={17} /> Персонажи
