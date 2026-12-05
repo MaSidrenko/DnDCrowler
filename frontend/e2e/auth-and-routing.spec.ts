@@ -176,3 +176,27 @@ test('resets unsaved character filters immediately', async ({ page }) => {
   await expect(page).toHaveURL(/\/characters\/public$/)
   await expect(page.getByLabel('Имя')).toHaveValue('')
 })
+
+test('shows a clear message when the registration email is already used', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) =>
+    fulfillJson(route, { detail: 'Unauthorized' }, 401),
+  )
+  await page.route('**/api/auth/register', (route) => route.fulfill({
+    status: 409,
+    contentType: 'application/problem+json',
+    body: JSON.stringify({
+      title: 'Conflict',
+      status: 409,
+      detail: 'Email already registered. Please use a different email.',
+    }),
+  }))
+
+  await page.goto('/register')
+  await page.getByLabel('Имя пользователя').fill('Алиса')
+  await page.getByLabel('Email').fill('alice@example.com')
+  await page.getByLabel('Пароль', { exact: true }).fill('secret123')
+  await page.getByLabel('Повторите пароль').fill('secret123')
+  await page.getByRole('button', { name: 'Создать аккаунт' }).click()
+
+  await expect(page.getByRole('alert')).toHaveText('Аккаунт с таким email уже существует.')
+})
