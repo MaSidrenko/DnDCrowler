@@ -208,6 +208,20 @@ class CharacterControllerTest {
 	}
 
 	@Test
+	void returnsPublicCharacterWithoutUsingPrincipal() throws Exception {
+		when(useCase.getPublicCharacterById(CHARACTER_ID))
+				.thenReturn(character(
+						CHARACTER_ID, OWNER_ID, 1, CharacterVisibility.PUBLIC));
+
+		mockMvc.perform(get("/api/characters/public/{characterId}", CHARACTER_ID))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value(CHARACTER_ID))
+				.andExpect(jsonPath("$.visibility").value("PUBLIC"));
+
+		verify(useCase).getPublicCharacterById(CHARACTER_ID);
+	}
+
+	@Test
 	void passesAllPublicSearchFiltersToUseCase() throws Exception {
 		when(useCase.searchPublicCharacters(any(CharacterSearchCriteria.class)))
 				.thenReturn(List.of(

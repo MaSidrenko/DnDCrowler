@@ -32,7 +32,8 @@ export async function apiRequest<T>(path: string, init: RequestInit = {}): Promi
 
   if (!response.ok) {
     const fallback = `Запрос завершился с ошибкой ${response.status}`
-    const isJson = response.headers.get('content-type')?.includes('application/json')
+    const contentType = response.headers.get('content-type')?.toLowerCase()
+    const isJson = contentType?.includes('application/json') || contentType?.includes('+json')
     const payload = isJson ? await response.json().catch(() => null) : null
     throw new ApiError(response.status, extractErrorMessage(payload, fallback))
   }

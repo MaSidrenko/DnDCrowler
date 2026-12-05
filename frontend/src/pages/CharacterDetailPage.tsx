@@ -1,7 +1,7 @@
 import { ArrowLeft, Edit3, Eye, EyeOff, Shield } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getCharacter, type Character } from '../api/characters'
+import { getCharacter, getPublicCharacter, type Character } from '../api/characters'
 import { useAuth } from '../auth/useAuth'
 import {
   activationLabel,
@@ -22,7 +22,11 @@ const abilityLabels = [
   ['charisma', 'Харизма', 'CHA'],
 ] as const
 
-export function CharacterDetailPage() {
+interface CharacterDetailPageProps {
+  publicView?: boolean
+}
+
+export function CharacterDetailPage({ publicView = false }: CharacterDetailPageProps) {
   const characterId = Number(useParams().characterId)
   const invalidId = !Number.isInteger(characterId) || characterId <= 0
   const { user } = useAuth()
@@ -37,7 +41,8 @@ export function CharacterDetailPage() {
     setLoading(true)
     setError(null)
     setCharacter(null)
-    getCharacter(characterId, controller.signal)
+    const request = publicView ? getPublicCharacter : getCharacter
+    request(characterId, controller.signal)
       .then(setCharacter)
       .catch((requestError: unknown) => {
         if (requestError instanceof DOMException && requestError.name === 'AbortError') return
@@ -47,10 +52,12 @@ export function CharacterDetailPage() {
         if (!controller.signal.aborted) setLoading(false)
       })
     return () => controller.abort()
-  }, [characterId, invalidId])
+  }, [characterId, invalidId, publicView])
+
+  const listPath = publicView ? '/characters/public' : '/characters'
 
   if (invalidId || (!loading && (error || !character))) {
-    return <main className="workspace-page"><Link className="back-link" to="/characters"><ArrowLeft size={17} /> К персонажам</Link><section className="workspace-state" role="alert"><h1>Персонаж недоступен</h1><p>{invalidId ? 'Некорректный идентификатор персонажа.' : error}</p></section></main>
+    return <main className="workspace-page"><Link className="back-link" to={listPath}><ArrowLeft size={17} /> К персонажам</Link><section className="workspace-state" role="alert"><h1>Персонаж недоступен</h1><p>{invalidId ? 'Некорректный идентификатор персонажа.' : error}</p></section></main>
   }
   if (loading || !character) return <main className="workspace-page"><div className="workspace-state" role="status">Загружаем лист персонажа...</div></main>
 
@@ -58,7 +65,7 @@ export function CharacterDetailPage() {
 
   return (
     <main className="workspace-page character-detail-page">
-      <Link className="back-link" to="/characters"><ArrowLeft size={17} /> К персонажам</Link>
+      <Link className="back-link" to={listPath}><ArrowLeft size={17} /> К персонажам</Link>
       <header className="character-detail-heading">
         <div>
           <div className="character-kicker">

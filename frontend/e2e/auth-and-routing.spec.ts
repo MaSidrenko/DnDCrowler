@@ -42,7 +42,7 @@ test('redirects an anonymous visitor from the dashboard to login', async ({ page
     fulfillJson(route, { detail: 'Unauthorized' }, 401),
   )
 
-  await page.goto('/')
+  await page.goto('/dashboard')
 
   await expect(page).toHaveURL(/\/login$/)
   await expect(page.getByRole('heading', { name: 'Вход в PartyForge' })).toBeVisible()
@@ -72,7 +72,7 @@ test('logs in with a CSRF token and opens the account dashboard', async ({ page 
   await page.getByLabel('Пароль', { exact: true }).fill('secret123')
   await page.getByRole('button', { name: 'Войти' }).click()
 
-  await expect(page).toHaveURL('http://127.0.0.1:4173/')
+  await expect(page).toHaveURL('http://127.0.0.1:4173/dashboard')
   await expect(page.getByRole('heading', { name: 'Здравствуйте, Алиса' })).toBeVisible()
   await expect(page.getByText('Персонажей пока нет')).toBeVisible()
 })
@@ -83,7 +83,7 @@ test('does not allow a regular user to open the admin area', async ({ page }) =>
 
   await page.goto('/admin')
 
-  await expect(page).toHaveURL('http://127.0.0.1:4173/')
+  await expect(page).toHaveURL('http://127.0.0.1:4173/dashboard')
   await expect(page.getByRole('heading', { name: 'Здравствуйте, Алиса' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Сводка системы' })).not.toBeVisible()
 })
@@ -113,4 +113,90 @@ test('opens the admin dashboard for an administrator', async ({ page }) => {
   await expect(page.getByText('Всего пользователей')).toBeVisible()
   await expect(page.getByText('12')).toBeVisible()
   await expect(page.getByText('Действий модерации пока нет.')).toBeVisible()
+})
+
+test('allows an anonymous visitor to browse public characters', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) =>
+    fulfillJson(route, { detail: 'Unauthorized' }, 401),
+  )
+  await page.route('**/api/characters/public', (route) => fulfillJson(route, []))
+
+  await page.goto('/characters/public')
+
+  await expect(page).toHaveURL(/\/characters\/public$/)
+  await expect(page.getByRole('heading', { name: 'Публичные персонажи' })).toBeVisible()
+  await expect(page.getByText('Ничего не найдено')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Мои персонажи' })).not.toBeVisible()
+})
+
+test('keeps public navigation accessible on a mobile screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/api/auth/me', (route) =>
+    fulfillJson(route, { detail: 'Unauthorized' }, 401),
+  )
+  await page.route('**/api/campaigns/public**', (route) => fulfillJson(route, []))
+
+  await page.goto('/')
+
+  const mobileNavigation = page.getByRole('navigation', {
+    name: 'Мобильная публичная навигация',
+  })
+  await expect(mobileNavigation).toBeVisible()
+  await mobileNavigation.getByRole('link', { name: 'Кампании' }).click()
+
+  await expect(page).toHaveURL(/\/campaigns$/)
+  await expect(page.getByRole('heading', { name: 'Кампании' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
+test('resets unsaved campaign filters immediately', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) =>
+    fulfillJson(route, { detail: 'Unauthorized' }, 401),
+  )
+  await page.route('**/api/campaigns/public**', (route) => fulfillJson(route, []))
+
+  await page.goto('/campaigns')
+  await page.getByLabel('Название').fill('Несохранённый фильтр')
+  await page.getByRole('button', { name: 'Сбросить фильтры' }).click()
+
+  await expect(page).toHaveURL(/\/campaigns$/)
+  await expect(page.getByLabel('Название')).toHaveValue('')
+})
+
+test('resets unsaved character filters immediately', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) =>
+    fulfillJson(route, { detail: 'Unauthorized' }, 401),
+  )
+  await page.route('**/api/characters/public**', (route) => fulfillJson(route, []))
+
+  await page.goto('/characters/public')
+  await page.getByLabel('Имя').fill('Несохранённый фильтр')
+  await page.getByRole('button', { name: 'Сбросить фильтры' }).click()
+
+  await expect(page).toHaveURL(/\/characters\/public$/)
+  await expect(page.getByLabel('Имя')).toHaveValue('')
+})
+
+test('shows a clear message when the registration email is already used', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) =>
+    fulfillJson(route, { detail: 'Unauthorized' }, 401),
+  )
+  await page.route('**/api/auth/register', (route) => route.fulfill({
+    status: 409,
+    contentType: 'application/problem+json',
+    body: JSON.stringify({
+      title: 'Conflict',
+      status: 409,
+      detail: 'Email already registered. Please use a different email.',
+    }),
+  }))
+
+  await page.goto('/register')
+  await page.getByLabel('Имя пользователя').fill('Алиса')
+  await page.getByLabel('Email').fill('alice@example.com')
+  await page.getByLabel('Пароль', { exact: true }).fill('secret123')
+  await page.getByLabel('Повторите пароль').fill('secret123')
+  await page.getByRole('button', { name: 'Создать аккаунт' }).click()
+
+  await expect(page.getByRole('alert')).toHaveText('Аккаунт с таким email уже существует.')
 })

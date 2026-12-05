@@ -16,36 +16,26 @@ services:
       retries: 12
       start_period: 10s
 
-  mailpit:
-    image: axllent/mailpit:v1.34.1
-    ports:
-      - "${MAILPIT_PORT:-8025}:8025"
-    volumes:
-      - mailpit-data:/data
-    environment:
-      MP_DATABASE: /data/mailpit.db
-      MP_MAX_MESSAGES: 500
-
   backend:
     build:
       context: ./backend/dnd-backend
+    extra_hosts:
+      - "smtp.gmail.com:${SMTP_HOST_ADDRESS:-108.177.14.108}"
     depends_on:
       postgres:
         condition: service_healthy
-      mailpit:
-        condition: service_started
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-partyforge}
       DB_USERNAME: ${DB_USERNAME:-partyforge}
       DB_PASSWORD: ${DB_PASSWORD:-partyforge}
-      SMTP_HOST: mailpit
-      SMTP_PORT: 1025
-      SMTP_USERNAME: ""
-      SMTP_PASSWORD: ""
-      SMTP_FROM: noreply@partyforge.local
-      SMTP_AUTH: "false"
-      SMTP_STARTTLS_ENABLE: "false"
-      SMTP_STARTTLS_REQUIRED: "false"
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_AUTH: ${SMTP_AUTH:-true}
+      SMTP_STARTTLS_ENABLE: ${SMTP_STARTTLS_ENABLE:-true}
+      SMTP_STARTTLS_REQUIRED: ${SMTP_STARTTLS_REQUIRED:-true}
       ADMIN_BOOTSTRAP_EMAIL: ${ADMIN_BOOTSTRAP_EMAIL:-}
       AVATAR_STORAGE_PATH: /app/data/avatars
     ports:
@@ -64,5 +54,4 @@ services:
 
 volumes:
   postgres-data:
-  mailpit-data:
   avatar-data:

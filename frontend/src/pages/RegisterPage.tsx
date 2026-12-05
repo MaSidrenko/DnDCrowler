@@ -2,6 +2,7 @@ import { Mail, UserRound } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { register } from '../api/auth'
+import { ApiError } from '../api/http'
 import { PasswordField } from '../components/PasswordField'
 import { SubmitButton } from '../components/SubmitButton'
 import { getErrorMessage } from '../lib/errors'
@@ -28,7 +29,9 @@ export function RegisterPage() {
       const result = await register({ userName: userName.trim(), email: email.trim(), password })
       navigate(`/verify-email?email=${encodeURIComponent(result.email)}`, { replace: true })
     } catch (requestError) {
-      setError(getErrorMessage(requestError, 'Не удалось создать аккаунт.'))
+      setError(requestError instanceof ApiError && requestError.status === 409
+        ? 'Аккаунт с таким email уже существует.'
+        : getErrorMessage(requestError, 'Не удалось создать аккаунт.'))
     } finally {
       setPending(false)
     }

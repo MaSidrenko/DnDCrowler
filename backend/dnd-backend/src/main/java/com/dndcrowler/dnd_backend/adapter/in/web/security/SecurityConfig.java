@@ -77,6 +77,11 @@ public class SecurityConfig {
 								"/api/campaigns/public/**")
 						.permitAll()
 						.requestMatchers(
+								HttpMethod.GET,
+								"/api/characters/public",
+								"/api/characters/public/**")
+						.permitAll()
+						.requestMatchers(
 								"/v3/api-docs",
 								"/v3/api-docs/**",
 								"/swagger-ui/**",

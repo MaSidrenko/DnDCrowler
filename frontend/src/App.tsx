@@ -22,6 +22,7 @@ import { RegisterPage } from './pages/RegisterPage'
 import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { VerifyEmailPage } from './pages/VerifyEmailPage'
+import { HomePage } from './pages/HomePage'
 import { AdminAuditPage } from './pages/admin/AdminAuditPage'
 import { AdminCampaignDetailPage } from './pages/admin/AdminCampaignDetailPage'
 import { AdminCampaignsPage } from './pages/admin/AdminCampaignsPage'
@@ -38,12 +39,12 @@ function ProtectedRoute() {
 function AnonymousRoute() {
   const { status, user } = useAuth()
   if (status === 'loading') return <div className="app-loading" role="status">Проверяем сессию...</div>
-  return user ? <Navigate to="/" replace /> : <Outlet />
+  return user ? <Navigate to="/dashboard" replace /> : <Outlet />
 }
 
 function AdminRoute() {
   const { user } = useAuth()
-  return user?.role === 'ADMIN' ? <Outlet /> : <Navigate to="/" replace />
+  return user?.role === 'ADMIN' ? <Outlet /> : <Navigate to="/dashboard" replace />
 }
 
 function App() {
@@ -61,14 +62,16 @@ function App() {
             </Route>
           </Route>
           <Route element={<PublicLayout />}>
+            <Route index element={<HomePage />} />
             <Route path="/campaigns" element={<CampaignListPage />} />
             <Route path="/campaigns/:campaignId" element={<CampaignDetailPage />} />
+            <Route path="/characters/public" element={<PublicCharacterListPage />} />
+            <Route path="/characters/public/:characterId" element={<CharacterDetailPage publicView />} />
           </Route>
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
-              <Route index element={<DashboardPage />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/characters" element={<CharacterListPage />} />
-              <Route path="/characters/public" element={<PublicCharacterListPage />} />
               <Route path="/characters/new" element={<CharacterEditorPage />} />
               <Route path="/characters/:characterId" element={<CharacterDetailPage />} />
               <Route path="/characters/:characterId/edit" element={<CharacterEditorPage />} />

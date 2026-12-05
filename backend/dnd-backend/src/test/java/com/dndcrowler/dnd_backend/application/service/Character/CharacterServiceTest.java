@@ -140,6 +140,29 @@ class CharacterServiceTest {
 	}
 
 	@Test
+	void returnsPublicCharacterWithoutRequiringCurrentUser() {
+		Character character = character(
+				CHARACTER_ID, OWNER_ID, CharacterVisibility.PUBLIC);
+		when(characterRepositoryPort.findById(CHARACTER_ID))
+				.thenReturn(Optional.of(character));
+
+		Character result = service.getPublicCharacterById(CHARACTER_ID);
+
+		assertSame(character, result);
+	}
+
+	@Test
+	void hidesPrivateCharacterFromPublicLookup() {
+		Character character = character(
+				CHARACTER_ID, OWNER_ID, CharacterVisibility.PRIVATE);
+		when(characterRepositoryPort.findById(CHARACTER_ID))
+				.thenReturn(Optional.of(character));
+
+		assertThrows(CharacterNotFoundException.class,
+				() -> service.getPublicCharacterById(CHARACTER_ID));
+	}
+
+	@Test
 	void ownerCanUpdateCharacter() {
 		Character existing = character(
 				CHARACTER_ID, OWNER_ID, CharacterVisibility.PRIVATE);
