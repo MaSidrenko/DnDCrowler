@@ -129,6 +129,26 @@ test('allows an anonymous visitor to browse public characters', async ({ page })
   await expect(page.getByRole('link', { name: 'Мои персонажи' })).not.toBeVisible()
 })
 
+test('keeps public navigation accessible on a mobile screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/api/auth/me', (route) =>
+    fulfillJson(route, { detail: 'Unauthorized' }, 401),
+  )
+  await page.route('**/api/campaigns/public**', (route) => fulfillJson(route, []))
+
+  await page.goto('/')
+
+  const mobileNavigation = page.getByRole('navigation', {
+    name: 'Мобильная публичная навигация',
+  })
+  await expect(mobileNavigation).toBeVisible()
+  await mobileNavigation.getByRole('link', { name: 'Кампании' }).click()
+
+  await expect(page).toHaveURL(/\/campaigns$/)
+  await expect(page.getByRole('heading', { name: 'Кампании' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
 test('resets unsaved campaign filters immediately', async ({ page }) => {
   await page.route('**/api/auth/me', (route) =>
     fulfillJson(route, { detail: 'Unauthorized' }, 401),

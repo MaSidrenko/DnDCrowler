@@ -1,4 +1,4 @@
-import { LogIn } from 'lucide-react'
+import { Flag, Home, LogIn, UsersRound } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { Brand } from '../components/Brand'
@@ -32,6 +32,20 @@ export function PublicLayout() {
         </div>
       </header>
       <Outlet />
+      <nav className="public-mobile-nav" aria-label="Мобильная публичная навигация">
+        <NavLink to="/" end>
+          <Home size={20} />
+          <span>Главная</span>
+        </NavLink>
+        <NavLink to="/campaigns">
+          <Flag size={20} />
+          <span>Кампании</span>
+        </NavLink>
+        <NavLink to="/characters/public">
+          <UsersRound size={20} />
+          <span>Персонажи</span>
+        </NavLink>
+      </nav>
     </div>
   )
 }
