@@ -128,3 +128,31 @@ test('allows an anonymous visitor to browse public characters', async ({ page })
   await expect(page.getByText('Ничего не найдено')).toBeVisible()
   await expect(page.getByRole('link', { name: 'Мои персонажи' })).not.toBeVisible()
 })
+
+test('resets unsaved campaign filters immediately', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) =>
+    fulfillJson(route, { detail: 'Unauthorized' }, 401),
+  )
+  await page.route('**/api/campaigns/public**', (route) => fulfillJson(route, []))
+
+  await page.goto('/campaigns')
+  await page.getByLabel('Название').fill('Несохранённый фильтр')
+  await page.getByRole('button', { name: 'Сбросить фильтры' }).click()
+
+  await expect(page).toHaveURL(/\/campaigns$/)
+  await expect(page.getByLabel('Название')).toHaveValue('')
+})
+
+test('resets unsaved character filters immediately', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) =>
+    fulfillJson(route, { detail: 'Unauthorized' }, 401),
+  )
+  await page.route('**/api/characters/public**', (route) => fulfillJson(route, []))
+
+  await page.goto('/characters/public')
+  await page.getByLabel('Имя').fill('Несохранённый фильтр')
+  await page.getByRole('button', { name: 'Сбросить фильтры' }).click()
+
+  await expect(page).toHaveURL(/\/characters\/public$/)
+  await expect(page.getByLabel('Имя')).toHaveValue('')
+})

@@ -1,14 +1,14 @@
 import { Search, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import type { CampaignFilters } from '../api/campaigns'
 import { campaignFormats, weekDays } from '../lib/campaigns'
 
 interface CampaignFiltersProps {
   filters: CampaignFilters
   onSubmit: (formData: FormData) => void
+  onReset: () => void
 }
 
-export function CampaignFiltersForm({ filters, onSubmit }: CampaignFiltersProps) {
+export function CampaignFiltersForm({ filters, onSubmit, onReset }: CampaignFiltersProps) {
   return (
     <form
       className="campaign-filters"
@@ -45,7 +45,18 @@ export function CampaignFiltersForm({ filters, onSubmit }: CampaignFiltersProps)
       </div>
       <div className="filter-actions">
         <button className="primary-button" type="submit"><Search size={17} /> Найти</button>
-        <Link className="icon-button filter-reset" to="/campaigns" title="Сбросить фильтры" aria-label="Сбросить фильтры"><X size={19} /></Link>
+        <button
+          className="icon-button filter-reset"
+          type="button"
+          title="Сбросить фильтры"
+          aria-label="Сбросить фильтры"
+          onClick={(event) => {
+            event.currentTarget.form?.reset()
+            onReset()
+          }}
+        >
+          <X size={19} />
+        </button>
       </div>
     </form>
   )

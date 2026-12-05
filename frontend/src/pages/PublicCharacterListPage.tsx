@@ -99,7 +99,18 @@ export function PublicCharacterListPage() {
         </div>
         <div className="filter-actions">
           <button className="primary-button" type="submit"><Search size={17} /> Найти</button>
-          <Link className="filter-reset" to="/characters/public" title="Сбросить фильтры" aria-label="Сбросить фильтры"><X size={19} /></Link>
+          <button
+            className="icon-button filter-reset"
+            type="button"
+            title="Сбросить фильтры"
+            aria-label="Сбросить фильтры"
+            onClick={(event) => {
+              event.currentTarget.form?.reset()
+              navigate({ search: '' }, { replace: true })
+            }}
+          >
+            <X size={19} />
+          </button>
         </div>
       </form>
 

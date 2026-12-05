@@ -71,7 +71,11 @@ export function CampaignListPage() {
         {!loading && !error && <span className="result-count">Найдено: {campaigns.length}</span>}
       </header>
 
-      <CampaignFiltersForm filters={filters} onSubmit={applyFilters} />
+      <CampaignFiltersForm
+        filters={filters}
+        onSubmit={applyFilters}
+        onReset={() => setSearchParams(new URLSearchParams(), { replace: true })}
+      />
 
       {loading && (
         <div className="campaign-grid" aria-label="Загрузка кампаний">
