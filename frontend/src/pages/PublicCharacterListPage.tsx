@@ -1,4 +1,4 @@
-import { Search, UsersRound, X } from 'lucide-react'
+import { Plus, Search, UsersRound, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
@@ -70,7 +70,10 @@ export function PublicCharacterListPage() {
           <h1>Публичные персонажи</h1>
           <p>Просматривайте листы, которыми поделились другие игроки.</p>
         </div>
-        {!loading && !error && <span className="result-count">Найдено: {characters.length}</span>}
+        <div className="catalog-heading-actions">
+          {!loading && !error && <span className="result-count">Найдено: {characters.length}</span>}
+          {user && <Link className="primary-button compact-button" to="/characters/new"><Plus size={16} /> Создать персонажа</Link>}
+        </div>
       </header>
 
       <nav className="section-tabs" aria-label="Разделы персонажей">

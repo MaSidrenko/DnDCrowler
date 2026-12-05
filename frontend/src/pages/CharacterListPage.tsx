@@ -32,7 +32,7 @@ export function CharacterListPage() {
           <h1>Мои персонажи</h1>
           <p>Создавайте героев и готовьте их к участию в кампаниях.</p>
         </div>
-        <Link className="primary-button" to="/characters/new"><Plus size={18} /> Создать</Link>
+          <Link className="primary-button" to="/characters/new"><Plus size={18} /> Создать персонажа</Link>
       </header>
 
       <nav className="section-tabs" aria-label="Разделы персонажей">
@@ -47,7 +47,6 @@ export function CharacterListPage() {
           <UsersRound size={32} />
           <h2>Пока нет персонажей</h2>
           <p>Создайте первый лист: персонаж начнёт с первого уровня.</p>
-          <Link className="primary-button" to="/characters/new"><Plus size={18} /> Создать персонажа</Link>
         </section>
       )}
       {!loading && !error && characters.length > 0 && (

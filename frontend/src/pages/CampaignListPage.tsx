@@ -1,7 +1,8 @@
-import { SearchX } from 'lucide-react'
+import { Plus, SearchX, Settings2 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { searchPublicCampaigns, type Campaign, type CampaignFilters, type CampaignFormat, type DayOfWeek } from '../api/campaigns'
+import { useAuth } from '../auth/useAuth'
 import { CampaignCard } from '../components/CampaignCard'
 import { CampaignFiltersForm } from '../components/CampaignFilters'
 import { getErrorMessage } from '../lib/errors'
@@ -24,6 +25,7 @@ function filtersFromParams(params: URLSearchParams): CampaignFilters {
 }
 
 export function CampaignListPage() {
+  const { user } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const query = searchParams.toString()
   const filters = useMemo(() => filtersFromParams(new URLSearchParams(query)), [query])
@@ -68,7 +70,15 @@ export function CampaignListPage() {
           <h1>Кампании</h1>
           <p>Открытые наборы для персонажей с 1 по 20 уровень.</p>
         </div>
-        {!loading && !error && <span className="result-count">Найдено: {campaigns.length}</span>}
+        <div className="catalog-heading-actions">
+          {!loading && !error && <span className="result-count">Найдено: {campaigns.length}</span>}
+          {user && (
+            <div className="heading-actions">
+              <Link className="secondary-button compact-button" to="/campaign-management"><Settings2 size={16} /> Мои кампании</Link>
+              <Link className="primary-button compact-button" to="/campaign-management/new"><Plus size={16} /> Создать кампанию</Link>
+            </div>
+          )}
+        </div>
       </header>
 
       <CampaignFiltersForm

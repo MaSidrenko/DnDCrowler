@@ -138,9 +138,8 @@ test('keeps public navigation accessible on a mobile screen', async ({ page }) =
 
   await page.goto('/')
 
-  const mobileNavigation = page.getByRole('navigation', {
-    name: 'Мобильная публичная навигация',
-  })
+  await page.getByRole('button', { name: 'Открыть меню' }).click()
+  const mobileNavigation = page.getByRole('navigation', { name: 'Основная навигация' })
   await expect(mobileNavigation).toBeVisible()
   await mobileNavigation.getByRole('link', { name: 'Кампании' }).click()
 
@@ -199,4 +198,78 @@ test('shows a clear message when the registration email is already used', async 
   await page.getByRole('button', { name: 'Создать аккаунт' }).click()
 
   await expect(page.getByRole('alert')).toHaveText('Аккаунт с таким email уже существует.')
+})
+
+test('offers campaign creation from the campaign catalog to an authenticated user', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) => fulfillJson(route, regularUser))
+  await page.route('**/api/campaigns/public**', (route) => fulfillJson(route, []))
+
+  await page.goto('/campaigns')
+
+  await expect(page.getByRole('link', { name: 'Создать кампанию' })).toHaveAttribute('href', '/campaign-management/new')
+  await expect(page.getByRole('link', { name: 'Мои кампании' })).toHaveAttribute('href', '/campaign-management')
+})
+
+test('shows only one character creation action on an empty character page', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) => fulfillJson(route, regularUser))
+  await page.route('**/api/characters/me', (route) => fulfillJson(route, []))
+
+  await page.goto('/characters')
+
+  await expect(page.getByRole('link', { name: 'Создать персонажа' })).toHaveCount(1)
+  await expect(page.getByText('Пока нет персонажей')).toBeVisible()
+})
+
+test('keeps profile actions together and exposes avatar crop controls', async ({ page }) => {
+  await page.route('**/api/auth/me', (route) => fulfillJson(route, regularUser))
+  await page.route('**/api/users/me', (route) => fulfillJson(route, {
+    userId: regularUser.userId,
+    username: regularUser.userName,
+    email: regularUser.email,
+    role: regularUser.role,
+    avatarUrl: null,
+    createdAt: '2026-10-01T10:00:00Z',
+    updatedAt: '2026-10-01T10:00:00Z',
+    emailVerified: true,
+  }))
+
+  await page.goto('/profile')
+
+  const saveProfile = page.getByRole('button', { name: 'Сохранить профиль' })
+  await expect(saveProfile).toBeDisabled()
+  await page.getByLabel('Имя').fill('Новое имя')
+  await expect(saveProfile).toBeEnabled()
+
+  await page.locator('#avatar-file').setInputFiles({
+    name: 'avatar.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64'),
+  })
+
+  await expect(page.getByText('Масштаб')).toBeVisible()
+  await expect(page.getByText('По горизонтали')).toBeVisible()
+  await expect(page.getByText('По вертикали')).toBeVisible()
+})
+
+test('keeps the unified header visible while the profile scrolls', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.route('**/api/auth/me', (route) => fulfillJson(route, regularUser))
+  await page.route('**/api/users/me', (route) => fulfillJson(route, {
+    userId: regularUser.userId,
+    username: regularUser.userName,
+    email: regularUser.email,
+    role: regularUser.role,
+    avatarUrl: null,
+    createdAt: '2026-10-01T10:00:00Z',
+    updatedAt: '2026-10-01T10:00:00Z',
+    emailVerified: true,
+  }))
+
+  await page.goto('/profile')
+  await page.getByLabel('Имя').waitFor()
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+
+  await expect(page.locator('.site-header')).toBeInViewport()
+  expect(await page.locator('.site-header').evaluate((element) => element.getBoundingClientRect().top)).toBe(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })
