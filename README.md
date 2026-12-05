@@ -60,8 +60,9 @@ PartyForge — веб-приложение для создания персон�
 
 - Docker Compose;
 - PostgreSQL;
-- Mailpit для перехвата тестовых писем;
-- постоянные Docker volumes для БД, писем и аватаров.
+- Gmail SMTP для обычного запуска с реальной доставкой писем;
+- Mailpit для безопасного перехвата писем в отдельном режиме;
+- постоянные Docker volumes для БД, тестовых писем и аватаров.
 
 ## Архитектура
 
@@ -84,7 +85,8 @@ Frontend обращается к backend через REST API. При конте�
 DnDCrowler/
 ├── backend/dnd-backend/   Spring Boot backend
 ├── frontend/              React frontend
-├── compose.yaml           локальный Docker-стек
+├── compose.yaml           Docker-стек с реальной SMTP-доставкой
+├── compose.safe.yaml      безопасный SMTP-override с Mailpit
 ├── .env.example           пример параметров окружения
 └── README.md
 ```
@@ -96,7 +98,33 @@ DnDCrowler/
 - Docker Desktop с включённой WSL-интеграцией;
 - Docker Compose.
 
-### Запуск
+### Настройка
+
+Создайте локальный `.env` и заполните параметры PostgreSQL и Gmail:
+
+```bash
+cp .env.example .env
+```
+
+Для Gmail необходимо включить двухэтапную аутентификацию и создать пароль приложения. Обычный пароль аккаунта использовать нельзя. Адреса `SMTP_USERNAME` и `SMTP_FROM` должны принадлежать аккаунту отправителя:
+
+```env
+SMTP_HOST=smtp.gmail.com
+SMTP_HOST_ADDRESS=108.177.14.108
+SMTP_PORT=587
+SMTP_USERNAME=your-account@gmail.com
+SMTP_PASSWORD=your-google-app-password
+SMTP_FROM=your-account@gmail.com
+SMTP_AUTH=true
+SMTP_STARTTLS_ENABLE=true
+SMTP_STARTTLS_REQUIRED=true
+```
+
+`SMTP_HOST_ADDRESS` нужен в текущем окружении WSL/Docker Desktop: Docker не наследует пользовательскую запись `smtp.gmail.com` из WSL `/etc/hosts`. Если рабочий IP в `/etc/hosts` изменится, обновите эту переменную. В окружениях без такого ограничения параметр можно заменить актуальным IP, который возвращает локальный DNS.
+
+Файл `.env` содержит секреты, игнорируется Git и не должен попадать в репозиторий.
+
+### Обычный запуск: реальные письма
 
 Из корня репозитория выполните:
 
@@ -104,15 +132,28 @@ DnDCrowler/
 docker compose up --build
 ```
 
-Команда собирает и запускает PostgreSQL, backend, frontend и Mailpit. Liquibase применяет миграции автоматически при запуске backend.
+Команда собирает и запускает PostgreSQL, backend и frontend. Коды подтверждения и восстановления пароля отправляются через Gmail на адрес пользователя. Liquibase применяет миграции автоматически при запуске backend.
 
 После запуска доступны:
 
 - приложение: <http://localhost:5173>;
-- backend и Swagger UI: <http://localhost:8080/swagger-ui/index.html>;
-- тестовые письма: <http://localhost:8025>.
+- backend и Swagger UI: <http://localhost:8080/swagger-ui/index.html>.
 
-Письма из контейнерного backend не отправляются во внешний SMTP, а сохраняются в Mailpit. Код подтверждения email или восстановления пароля можно открыть через его веб-интерфейс.
+### Безопасный запуск: Mailpit
+
+Для разработки без отправки реальных писем используйте дополнительный Compose-файл:
+
+```bash
+docker compose -f compose.yaml -f compose.safe.yaml up --build
+```
+
+В этом режиме все письма перехватываются Mailpit независимо от адреса получателя. Открыть письмо и код можно по адресу <http://localhost:8025>.
+
+При переключении режима сначала остановите текущий стек той же командой Compose с аргументом `down`. Для остановки безопасного режима:
+
+```bash
+docker compose -f compose.yaml -f compose.safe.yaml down
+```
 
 Остановить контейнеры:
 
@@ -120,10 +161,16 @@ docker compose up --build
 docker compose down
 ```
 
-Данные PostgreSQL, Mailpit и загруженные аватары сохраняются между запусками. Чтобы удалить их вместе с контейнерами:
+Данные PostgreSQL и загруженные аватары сохраняются между запусками. В безопасном режиме отдельно сохраняются письма Mailpit. Чтобы удалить данные вместе с контейнерами:
 
 ```bash
 docker compose down -v
+```
+
+Для безопасного режима используйте оба Compose-файла, чтобы удалить также volume Mailpit:
+
+```bash
+docker compose -f compose.yaml -f compose.safe.yaml down -v
 ```
 
 `down -v` безвозвратно удаляет локальные данные Docker-окружения.
